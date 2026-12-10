@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>當代年輕人「破產模擬器」｜消費試錯決策沙盒</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Inter', 'Noto Sans TC', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .quadrant-bg {
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.2) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.2) 1px, transparent 1px);
+    }
+    button, input, select {
+      touch-action: manipulation;
+    }
+    @media (max-width: 768px) {
+      input[type="text"], input[type="number"], select {
+        font-size: 16px !important;
+        min-height: 44px;
+      }
+      input[type="range"] {
+        height: 8px;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col overflow-x-hidden">
+
+  <!-- Top Navigation & Wallet Status -->
+  <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-lg bg-blue-600 flex items-center justify-center shrink-0">
+          <i data-lucide="wallet" class="w-5 h-5 text-white"></i>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold leading-tight tracking-tight">當代年輕人「破產模擬器」</h1>
+          <p class="text-xs text-slate-400">個人化自由填答 × 試錯成本決策沙盒</p>
+        </div>
+      </div>
+
+      <div class="w-full sm:w-auto flex items-center justify-between sm:justify-end gap-2.5 sm:gap-5 flex-wrap">
+        <div class="bg-slate-800/90 border border-slate-700 rounded-xl px-3 sm:px-3.5 py-1.5 flex items-center gap-2.5 sm:gap-3">
+          <div>
+            <div class="text-[11px] text-slate-400">本月剩餘娛樂金</div>
+            <div id="header-balance" class="text-base sm:text-lg font-extrabold text-emerald-400">NT$ 15,000</div>
+          </div>
+          <div class="h-7 w-px bg-slate-700"></div>
+          <div>
+            <div class="text-[11px] text-slate-400">生活安全與快樂值</div>
+            <div id="header-dopamine" class="text-base sm:text-lg font-extrabold text-amber-400">70 分</div>
+          </div>
+        </div>
+        <button id="btn-reset-all" type="button" class="inline-flex items-center gap-1.5 text-xs font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 px-3 py-2 rounded-lg transition">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+          重置本月模擬
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Bankruptcy / Result Toast Banner -->
+  <div id="feedback-banner" class="hidden max-w-7xl w-full mx-auto px-4 sm:px-6 mt-4">
+    <div id="feedback-card" class="rounded-xl p-4 border flex items-start gap-3 shadow-sm">
+      <div id="feedback-icon" class="mt-0.5 shrink-0"></div>
+      <div class="flex-1">
+        <h3 id="feedback-title" class="font-bold text-sm sm:text-base"></h3>
+        <p id="feedback-desc" class="text-xs sm:text-sm mt-0.5 opacity-90"></p>
+        <div id="feedback-metrics" class="hidden mt-2 flex flex-wrap gap-2 text-xs font-semibold"></div>
+        <div id="feedback-actions" class="hidden mt-3 flex flex-wrap items-center gap-2"></div>
+      </div>
+      <button id="btn-close-banner" type="button" class="text-current opacity-60 hover:opacity-100 p-1">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+    <!-- Left Column: Budget Setup & Free Input Form (5 cols) -->
+    <section class="lg:col-span-5 space-y-5">
+
+      <!-- Monthly Budget Card -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+            <i data-lucide="sliders-horizontal" class="w-4 h-4 text-blue-600"></i>
+            Step 1：設定本月預算與基準生活安全感
+          </h2>
+          <span id="budget-status-pill" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">財務健康</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end">
+          <div class="sm:col-span-5">
+            <label class="block text-[11px] font-medium text-slate-500 mb-1" for="input-initial-budget">可支配娛樂預算</label>
+            <div class="relative">
+              <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">NT$</span>
+              <input id="input-initial-budget" type="number" min="1000" step="500" value="15000"
+                class="w-full pl-11 pr-2 py-2 text-sm font-semibold border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+            </div>
+          </div>
+          <div class="sm:col-span-4">
+            <label class="block text-[11px] font-medium text-slate-500 mb-1" for="input-initial-dopamine">基準生活安全感</label>
+            <div class="relative">
+              <input id="input-initial-dopamine" type="number" min="0" max="200" step="5" value="70"
+                class="w-full pl-3 pr-8 py-2 text-sm font-semibold border border-slate-300 rounded-xl focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none" />
+              <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">分</span>
+            </div>
+          </div>
+          <div class="sm:col-span-3">
+            <button id="btn-apply-budget" type="button" class="w-full px-3 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-xl transition">
+              套用設定
+            </button>
+          </div>
+        </div>
+        <!-- Progress Bar -->
+        <div class="mt-3">
+          <div class="flex justify-between text-xs text-slate-500 mb-1">
+            <span>本月預算消耗進度</span>
+            <span id="budget-pct-text">已使用 0%</span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+            <div id="budget-bar" class="h-full bg-blue-600 transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-2">💡 基準生活安全感代表剛領到預算、尚未消費時的心理踏實度；後續消費將依期待滿足感疊加，或因吃土與踩雷扣分。</p>
+        </div>
+      </div>
+
+      <!-- Free Input Sandbox Form -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+            <i data-lucide="shopping-bag" class="w-4 h-4 text-blue-600"></i>
+            Step 2：自由填答你想買的東西
+          </h2>
+        </div>
+
+        <!-- Quick Presets -->
+        <div class="mb-4">
+          <div class="text-xs text-slate-500 mb-1.5">快速帶入熱門案例（或下方自行填寫）：</div>
+          <div class="flex flex-wrap gap-1.5" id="preset-container">
+            <button type="button" data-preset="pencil" class="preset-btn text-xs px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 font-medium transition">iPad 觸控筆</button>
+            <button type="button" data-preset="luggage" class="preset-btn text-xs px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 font-medium transition">28吋出國行李箱</button>
+            <button type="button" data-preset="tshirt" class="preset-btn text-xs px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 font-medium transition">純棉重磅白T</button>
+            <button type="button" data-preset="blindbox" class="preset-btn text-xs px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 font-medium transition">潮玩盲盒端盒</button>
+          </div>
+        </div>
+
+        <form id="decision-form" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1" for="item-name">猶豫品項名稱</label>
+            <input id="item-name" type="text" value="iPad 觸控筆" required
+              class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none" placeholder="例如：降噪耳機、露營帳篷..." />
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" for="brand-price">大牌原廠標價 (NT$)</label>
+              <input id="brand-price" type="number" min="1" value="4190" required
+                class="w-full px-3 py-2 text-sm font-semibold border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" for="dupe-price">平替副廠標價 (NT$)</label>
+              <input id="dupe-price" type="number" min="1" value="590" required
+                class="w-full px-3 py-2 text-sm font-semibold border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none" />
+            </div>
+          </div>
+
+          <div>
+            <div class="flex justify-between items-center mb-1">
+              <label class="text-xs font-semibold text-slate-700" for="usage-freq">一週使用頻率（天／次）</label>
+              <span id="freq-label" class="text-xs font-bold text-blue-600">每週 7 次（每天使用）</span>
+            </div>
+            <input id="usage-freq" type="range" min="1" max="7" value="7" class="w-full accent-blue-600 cursor-pointer" />
+            <div class="flex justify-between text-[11px] text-slate-400">
+              <span>每週 1 次（偶爾用）</span>
+              <span>每週 3-4 次</span>
+              <span>每週 7 次（每天用）</span>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex justify-between items-center mb-1">
+              <label class="text-xs font-semibold text-slate-700" for="expected-dopamine">購買此商品的期待心情值（負值＝無奈／被迫支出）</label>
+              <span id="dopamine-gain-label" class="text-xs font-bold text-amber-600">+15 分</span>
+            </div>
+            <input id="expected-dopamine" type="range" min="-20" max="30" value="15" class="w-full accent-amber-500 cursor-pointer" />
+            <div class="flex justify-between text-[11px] text-slate-400">
+              <span>-20 無奈必要支出</span>
+              <span>0 無感剛需</span>
+              <span>+30 極度開心</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" for="failure-severity">中途故障的心理與時間代價</label>
+              <select id="failure-severity" class="w-full px-3 py-2 text-xs font-medium border border-slate-300 rounded-xl bg-white focus:ring-2 focus:ring-blue-500 outline-none">
+                <option value="1">1 分（無感：壞了直接丟，不影響生活）</option>
+                <option value="2">2 分（輕微：有點可惜，但可先將就用）</option>
+                <option value="3">3 分（中等：很煩躁，得花時間處理退換）</option>
+                <option value="4">4 分（嚴重：耽誤正事或出遊，明顯困擾）</option>
+                <option value="5" selected>5 分（極度崩潰：日常停擺，必須立刻重買）</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" for="tech-complexity">品類技術門檻與複雜度</label>
+              <select id="tech-complexity" class="w-full px-3 py-2 text-xs font-medium border border-slate-300 rounded-xl bg-white focus:ring-2 focus:ring-blue-500 outline-none">
+                <option value="1">1 分（極低：構造單純，平替幾乎沒差）</option>
+                <option value="2">2 分（偏低：做工簡單，僅細節略有差異）</option>
+                <option value="3">3 分（中等：材質與耐用度有明顯落差）</option>
+                <option value="4">4 分（偏高：結構或機能複雜，品管關鍵）</option>
+                <option value="5" selected>5 分（極高：核心晶片／安全結構難取代）</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Real-time Preview Box -->
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-600">潛在風險提示與換購成本告知</span>
+              <span id="live-quadrant-badge" class="text-xs font-bold px-2 py-0.5 rounded-md bg-rose-100 text-rose-700">Q1 理性信仰區</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <div class="bg-white p-2 rounded-lg border border-slate-200">
+                <div class="text-slate-400 text-[11px]">系統風險提示</div>
+                <div id="live-risk-hint" class="font-bold text-rose-600 text-xs sm:text-sm">高風險警示：故障衝擊大</div>
+              </div>
+              <div class="bg-white p-2 rounded-lg border border-slate-200">
+                <div class="text-slate-400 text-[11px]">若故障之換購總成本</div>
+                <div id="live-replacement-cost" class="font-bold text-slate-900 text-sm">NT$ 4,780</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Action Decision Buttons -->
+          <div class="grid grid-cols-2 gap-3 pt-1">
+            <button id="btn-buy-brand" type="button" class="flex flex-col items-center justify-center py-3 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white transition shadow-sm">
+              <span class="text-sm font-bold flex items-center gap-1.5">
+                <i data-lucide="shield-check" class="w-4 h-4 text-blue-400"></i>
+                直上大牌（買保險）
+              </span>
+              <span id="btn-brand-sub" class="text-[11px] text-slate-300 mt-0.5">確定支出 NT$ 4,190</span>
+            </button>
+            <button id="btn-buy-dupe" type="button" class="flex flex-col items-center justify-center py-3 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white transition shadow-sm">
+              <span class="text-sm font-bold flex items-center gap-1.5">
+                <i data-lucide="sparkles" class="w-4 h-4 text-amber-300"></i>
+                賭一把買平替
+              </span>
+              <span id="btn-dupe-sub" class="text-[11px] text-blue-100 mt-0.5">表面只花 NT$ 590</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Right Column: Charts, Matrix & Decision History (7 cols) -->
+    <section class="lg:col-span-7 space-y-5">
+
+      <!-- Charts Row -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- Expected Cost Comparison Chart -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col">
+          <div class="mb-2">
+            <h3 class="text-sm font-bold text-slate-800">價格與換購成本對比：標價 vs. 換購總支出</h3>
+            <p class="text-xs text-slate-500">事先提示若平替中途故障，重買原廠的換購總成本</p>
+          </div>
+          <div class="relative h-64 w-full">
+            <canvas id="costChart"></canvas>
+          </div>
+        </div>
+
+        <!-- 2x2 Matrix Scatter Chart -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col">
+          <div class="mb-2">
+            <h3 class="text-sm font-bold text-slate-800">2×2 品類試錯成本矩陣落點</h3>
+            <p class="text-xs text-slate-500">X軸：技術門檻 ｜ Y軸：故障嚴重度（含歷史決策）</p>
+          </div>
+          <div class="relative h-64 w-full">
+            <canvas id="matrixChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Diagnosis & Decision Log -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+              <i data-lucide="clipboard-list" class="w-4 h-4 text-blue-600"></i>
+              本月決策軌跡與偏誤診斷日誌
+            </h3>
+            <p id="diagnosis-summary" class="text-xs text-slate-500 mt-0.5">尚未做出決策，請在左側選擇「直上大牌」或「賭一把買平替」開始模擬。</p>
+          </div>
+          <span id="buy-twice-counter" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600">雙重花費踩雷：0 次</span>
+        </div>
+
+        <div id="log-empty" class="text-center py-8 border-2 border-dashed border-slate-200 rounded-xl text-slate-400 text-xs">
+          目前尚無消費紀錄。試著選擇「iPad 觸控筆」或「28吋行李箱」並點選購買按鈕，觀察荷包與圖表變化！
+        </div>
+
+        <div id="log-table-wrap" class="hidden overflow-x-auto -mx-2 px-2">
+          <table class="w-full min-w-[540px] text-left border-collapse text-xs whitespace-nowrap">
+            <thead>
+              <tr class="border-b border-slate-200 text-slate-500">
+                <th class="py-2 pr-3 font-semibold">品項</th>
+                <th class="py-2 px-3 font-semibold">象限判定</th>
+                <th class="py-2 px-3 font-semibold">你的選擇</th>
+                <th class="py-2 px-3 font-semibold">模擬結果</th>
+                <th class="py-2 px-3 text-right font-semibold">快樂變動</th>
+                <th class="py-2 pl-3 text-right font-semibold">實際支出</th>
+              </tr>
+            </thead>
+            <tbody id="log-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <script>
+    // Presets
+    const PRESETS = {
+      pencil: { name: 'iPad 觸控筆', brand: 4190, dupe: 590, freq: 7, sev: 5, tech: 5, dopa: 15 },
+      luggage: { name: '28吋出國行李箱', brand: 8000, dupe: 1200, freq: 1, sev: 5, tech: 4, dopa: 20 },
+      tshirt: { name: '純棉重磅白T', brand: 1800, dupe: 290, freq: 5, sev: 1, tech: 1, dopa: 10 },
+      blindbox: { name: '潮玩盲盒端盒', brand: 3600, dupe: 600, freq: 2, sev: 2, tech: 3, dopa: 25 }
+    };
+
+    const FREQ_LABELS = {
+      1: '每週 1 次（偶爾使用）',
+      2: '每週 2 次（低頻使用）',
+      3: '每週 3 次（中度使用）',
+      4: '每週 4 次（經常使用）',
+      5: '每週 5 次（高頻使用）',
+      6: '每週 6 次（幾乎每天）',
+      7: '每週 7 次（每天使用）'
+    };
+
+    // State
+    const state = {
+      initialBudget: 15000,
+      initialDopamine: 70,
+      balance: 15000,
+      dopamine: 70,
+      buyTwiceCount: 0,
+      logs: []
+    };
+
+    // DOM Elements
+    const elInitialBudget = document.getElementById('input-initial-budget');
+    const elInitialDopamine = document.getElementById('input-initial-dopamine');
+    const elExpectedDopamine = document.getElementById('expected-dopamine');
+    const elDopamineGainLabel = document.getElementById('dopamine-gain-label');
+    const elHeaderBalance = document.getElementById('header-balance');
+    const elHeaderDopamine = document.getElementById('header-dopamine');
+    const elBudgetStatusPill = document.getElementById('budget-status-pill');
+    const elBudgetPctText = document.getElementById('budget-pct-text');
+    const elBudgetBar = document.getElementById('budget-bar');
+
+    const elItemName = document.getElementById('item-name');
+    const elBrandPrice = document.getElementById('brand-price');
+    const elDupePrice = document.getElementById('dupe-price');
+    const elUsageFreq = document.getElementById('usage-freq');
+    const elFreqLabel = document.getElementById('freq-label');
+    const elSeverity = document.getElementById('failure-severity');
+    const elTech = document.getElementById('tech-complexity');
+
+    const elLiveQuad = document.getElementById('live-quadrant-badge');
+    const elLiveRiskHint = document.getElementById('live-risk-hint');
+    const elLiveReplacementCost = document.getElementById('live-replacement-cost');
+    const elBtnBrandSub = document.getElementById('btn-brand-sub');
+    const elBtnDupeSub = document.getElementById('btn-dupe-sub');
+
+    const elFeedbackBanner = document.getElementById('feedback-banner');
+    const elFeedbackCard = document.getElementById('feedback-card');
+    const elFeedbackIcon = document.getElementById('feedback-icon');
+    const elFeedbackTitle = document.getElementById('feedback-title');
+    const elFeedbackDesc = document.getElementById('feedback-desc');
+    const elFeedbackMetrics = document.getElementById('feedback-metrics');
+    const elFeedbackActions = document.getElementById('feedback-actions');
+
+    const elLogEmpty = document.getElementById('log-empty');
+    const elLogTableWrap = document.getElementById('log-table-wrap');
+    const elLogTbody = document.getElementById('log-tbody');
+    const elDiagnosisSummary = document.getElementById('diagnosis-summary');
+    const elBuyTwiceCounter = document.getElementById('buy-twice-counter');
+
+    // Charts
+    let costChart = null;
+    let matrixChart = null;
+
+    function formatNT(num) {
+      return 'NT$ ' + Math.round(num).toLocaleString('zh-TW');
+    }
+
+    function getMetrics() {
+      const name = (elItemName.value || '未命名商品').trim();
+      const brand = Math.max(1, Number(elBrandPrice.value) || 0);
+      const dupe = Math.max(1, Number(elDupePrice.value) || 0);
+      const freq = Number(elUsageFreq.value) || 3;
+      const sev = Number(elSeverity.value) || 3;
+      const tech = Number(elTech.value) || 3;
+      const rawDopa = Number(elExpectedDopamine.value);
+      const dopamineGain = Number.isNaN(rawDopa) ? 0 : rawDopa;
+
+      // Internal simulation roll probability: 技術門檻 (最高) > 使用頻率 > 平替價差
+      const priceRatio = brand / Math.max(1, dupe);
+      const priceGapRisk = priceRatio > 1 ? Math.min(0.08, (priceRatio - 1) * 0.015) : 0;
+      const rawProb = (tech * 0.05) + (freq * 0.025) + priceGapRisk - 0.04;
+      const prob = Math.min(0.55, Math.max(0.05, Number(rawProb.toFixed(2))));
+      const replacementCost = dupe + brand;
+
+      // Quadrant classification on 1-5 scale (divider at 3)
+      const highSev = sev >= 3;
+      const highTech = tech >= 3;
+      let quad = { code: 'Q3', label: 'Q3 聰明平替區', cls: 'bg-emerald-100 text-emerald-700', advice: '建議買平替即可' };
+      if (highSev && highTech) {
+        quad = { code: 'Q1', label: 'Q1 理性信仰區', cls: 'bg-rose-100 text-rose-700', advice: '強烈建議直上大牌' };
+      } else if (highSev && !highTech) {
+        quad = { code: 'Q2', label: 'Q2 品質驗證區', cls: 'bg-amber-100 text-amber-700', advice: '看安全認證不需追大牌' };
+      } else if (!highSev && highTech) {
+        quad = { code: 'Q4', label: 'Q4 情緒價值區', cls: 'bg-indigo-100 text-indigo-700', advice: '依預算與喜好決定' };
+      }
+
+      return { name, brand, dupe, freq, sev, tech, dopamineGain, prob, replacementCost, quad };
+    }
+
+    function updatePreview() {
+      const m = getMetrics();
+      elFreqLabel.textContent = FREQ_LABELS[m.freq] || `${m.freq} 分`;
+      elDopamineGainLabel.textContent = m.dopamineGain > 0 ? `+${m.dopamineGain} 分` : `${m.dopamineGain} 分`;
+      elDopamineGainLabel.className = m.dopamineGain < 0
+        ? 'text-xs font-bold text-rose-600'
+        : (m.dopamineGain === 0 ? 'text-xs font-bold text-slate-500' : 'text-xs font-bold text-amber-600');
+      elLiveQuad.textContent = m.quad.label;
+      elLiveQuad.className = `text-xs font-bold px-2 py-0.5 rounded-md ${m.quad.cls}`;
+      if (m.sev >= 4 || (m.sev >= 3 && m.tech >= 4)) {
+        elLiveRiskHint.textContent = '高風險警示：故障衝擊大';
+        elLiveRiskHint.className = 'font-bold text-rose-600 text-xs sm:text-sm';
+      } else if (m.sev >= 3 || m.tech >= 3) {
+        elLiveRiskHint.textContent = '中風險注意：留意品管';
+        elLiveRiskHint.className = 'font-bold text-amber-600 text-xs sm:text-sm';
+      } else {
+        elLiveRiskHint.textContent = '低風險：可安心試平替';
+        elLiveRiskHint.className = 'font-bold text-emerald-600 text-xs sm:text-sm';
+      }
+      elLiveReplacementCost.textContent = formatNT(m.replacementCost);
+      elBtnBrandSub.textContent = `確定支出 ${formatNT(m.brand)}`;
+      elBtnDupeSub.textContent = `表面只花 ${formatNT(m.dupe)}`;
+
+      updateCostChart(m);
+      updateMatrixChart(m);
+    }
+
+    function updateWalletUI() {
+      elHeaderBalance.textContent = formatNT(state.balance);
+      elHeaderDopamine.textContent = `${Math.max(0, state.dopamine)} 分`;
+
+      const spent = state.initialBudget - state.balance;
+      const pct = state.initialBudget > 0 ? Math.min(100, Math.max(0, Math.round((spent / state.initialBudget) * 100))) : 100;
+      elBudgetPctText.textContent = `已使用 ${pct}%`;
+      elBudgetBar.style.width = `${pct}%`;
+
+      if (state.balance <= 0) {
+        elHeaderBalance.className = 'text-base sm:text-lg font-extrabold text-rose-400';
+        elBudgetBar.className = 'h-full bg-rose-600 transition-all duration-300';
+        elBudgetStatusPill.textContent = '本月已破產！';
+        elBudgetStatusPill.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 border border-rose-300';
+      } else if (pct >= 75) {
+        elHeaderBalance.className = 'text-base sm:text-lg font-extrabold text-amber-400';
+        elBudgetBar.className = 'h-full bg-amber-500 transition-all duration-300';
+        elBudgetStatusPill.textContent = '吃土警報';
+        elBudgetStatusPill.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200';
+      } else {
+        elHeaderBalance.className = 'text-base sm:text-lg font-extrabold text-emerald-400';
+        elBudgetBar.className = 'h-full bg-blue-600 transition-all duration-300';
+        elBudgetStatusPill.textContent = '財務健康';
+        elBudgetStatusPill.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
+      }
+    }
+
+    function showFeedback(type, title, desc, metrics = [], actionsHtml = '') {
+      elFeedbackBanner.classList.remove('hidden');
+      if (type === 'danger') {
+        elFeedbackCard.className = 'rounded-xl p-4 border bg-rose-50 border-rose-200 text-rose-900 flex items-start gap-3 shadow-sm';
+        elFeedbackIcon.innerHTML = '<i data-lucide="alert-triangle" class="w-5 h-5 text-rose-600"></i>';
+      } else if (type === 'success') {
+        elFeedbackCard.className = 'rounded-xl p-4 border bg-emerald-50 border-emerald-200 text-emerald-900 flex items-start gap-3 shadow-sm';
+        elFeedbackIcon.innerHTML = '<i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-600"></i>';
+      } else {
+        elFeedbackCard.className = 'rounded-xl p-4 border bg-blue-50 border-blue-200 text-blue-900 flex items-start gap-3 shadow-sm';
+        elFeedbackIcon.innerHTML = '<i data-lucide="shield-check" class="w-5 h-5 text-blue-600"></i>';
+      }
+      elFeedbackTitle.textContent = title;
+      elFeedbackDesc.textContent = desc;
+
+      if (metrics.length > 0) {
+        elFeedbackMetrics.innerHTML = metrics.map(m =>
+          `<span class="px-2.5 py-1 rounded-lg bg-white/80 border border-current/15 shadow-xs">${m}</span>`
+        ).join('');
+        elFeedbackMetrics.classList.remove('hidden');
+      } else {
+        elFeedbackMetrics.innerHTML = '';
+        elFeedbackMetrics.classList.add('hidden');
+      }
+
+      if (actionsHtml) {
+        elFeedbackActions.innerHTML = actionsHtml;
+        elFeedbackActions.classList.remove('hidden');
+      } else {
+        elFeedbackActions.innerHTML = '';
+        elFeedbackActions.classList.add('hidden');
+      }
+
+      if (window.lucide) lucide.createIcons();
+      if (window.innerWidth < 1024) {
+        elFeedbackBanner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+
+    function renderLogs() {
+      elBuyTwiceCounter.textContent = `雙重花費踩雷：${state.buyTwiceCount} 次`;
+      if (state.logs.length === 0) {
+        elLogEmpty.classList.remove('hidden');
+        elLogTableWrap.classList.add('hidden');
+        elDiagnosisSummary.textContent = '尚未做出決策，請在左側選擇「直上大牌」或「賭一把買平替」開始模擬。';
+        return;
+      }
+      elLogEmpty.classList.add('hidden');
+      elLogTableWrap.classList.remove('hidden');
+
+      elLogTbody.innerHTML = state.logs.slice().reverse().map(log => {
+        const badgeCls = log.outcomeType === 'fail'
+          ? 'bg-rose-100 text-rose-700'
+          : (log.outcomeType === 'save' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-700');
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 pr-3 font-semibold text-slate-800">${log.name}</td>
+            <td class="py-2.5 px-3 text-slate-600">${log.quadLabel}</td>
+            <td class="py-2.5 px-3 font-medium">${log.choice}</td>
+            <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-md font-semibold ${badgeCls}">${log.outcome}</span></td>
+            <td class="py-2.5 px-3 text-right font-bold ${log.dopamineDelta >= 0 ? 'text-amber-600' : 'text-rose-600'}">${log.dopamineDelta >= 0 ? '+' + log.dopamineDelta : log.dopamineDelta} 分</td>
+            <td class="py-2.5 pl-3 text-right font-bold ${log.outcomeType === 'fail' ? 'text-rose-600' : 'text-slate-900'}">${formatNT(log.actualCost)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      // Dynamic diagnosis text
+      if (state.balance <= 0) {
+        elDiagnosisSummary.textContent = `⚠️ 本月已破產！累積觸發 ${state.buyTwiceCount} 次「雙重花費陷阱」，省小錢反而導致預算失控。`;
+      } else if (state.buyTwiceCount > 0) {
+        elDiagnosisSummary.textContent = `目前出現 ${state.buyTwiceCount} 次平替踩雷重購，建議在高風險品類（Q1）直接購買大牌對沖風險。`;
+      } else {
+        elDiagnosisSummary.textContent = `目前決策紀律良好！已成功避開高風險平替陷阱，剩餘存款 ${formatNT(state.balance)}。`;
+      }
+    }
+
+    function getFinancialStress() {
+      const ratio = state.initialBudget > 0 ? (state.balance / state.initialBudget) : 0;
+      if (state.balance <= 0) {
+        return { penalty: 20, note: '破產焦慮 -20' };
+      } else if (ratio <= 0.25) {
+        return { penalty: 8, note: '吃土緊繃 -8' };
+      }
+      return { penalty: 0, note: '' };
+    }
+
+    function formatDelta(val) {
+      return val >= 0 ? `+${val}` : `${val}`;
+    }
+
+    function buildMetricBadges(costLabel, costVal, delta, extra = []) {
+      return [
+        `${costLabel}：${formatNT(costVal)}`,
+        `快樂變動：${formatDelta(delta)} 分`,
+        ...extra,
+        `剩餘預算：${formatNT(state.balance)}`,
+        `目前快樂值：${state.dopamine} 分`
+      ];
+    }
+
+    function runDupeAttempt(m) {
+      const roll = Math.random();
+      if (roll < m.prob) {
+        state.balance -= m.dupe;
+        const stress = getFinancialStress();
+        const sevPenalty = m.sev * 4;
+        const baseLoss = m.dopamineGain >= 0 ? (m.dopamineGain + sevPenalty) : (Math.abs(m.dopamineGain) + sevPenalty);
+        const penalty = -(baseLoss + stress.penalty);
+        state.dopamine = Math.max(0, state.dopamine + penalty);
+        state.buyTwiceCount += 1;
+        state.pendingFailure = { ...m };
+        state.logs.push({
+          name: m.name,
+          quadLabel: m.quad.label,
+          tech: m.tech,
+          sev: m.sev,
+          choice: '買平替',
+          outcome: stress.penalty > 0 ? `平替故障(${stress.note})` : '平替故障待處理',
+          outcomeType: 'fail',
+          dopamineDelta: penalty,
+          actualCost: m.dupe
+        });
+        const stressText = stress.penalty > 0 ? `（含${stress.note}）` : '';
+        const actionsHtml = `
+          <span class="w-full sm:w-auto text-xs font-bold mr-1">後續處理方式：</span>
+          <button type="button" data-failure-action="rebuy-brand" class="w-full sm:w-auto px-3 py-2.5 sm:py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition shadow-xs text-center">
+            重買大牌（再花 ${formatNT(m.brand)}）
+          </button>
+          <button type="button" data-failure-action="rebuy-dupe" class="w-full sm:w-auto px-3 py-2.5 sm:py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition shadow-xs text-center">
+            再買一次平替（再花 ${formatNT(m.dupe)}）
+          </button>
+          <button type="button" data-failure-action="give-up" class="w-full sm:w-auto px-3 py-2.5 sm:py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-semibold transition text-center">
+            認賠放棄（不再花錢）
+          </button>
+        `;
+        showFeedback(
+          'danger',
+          `💥「${m.name}」平替在關鍵時刻故障${stressText}`,
+          `已先扣除平替費用 ${formatNT(m.dupe)}，接下來你打算怎麼處理？（尚未自動扣大牌金額）`,
+          buildMetricBadges('本次扣款（平替）', m.dupe, penalty),
+          actionsHtml
+        );
+      } else {
+        state.pendingFailure = null;
+        const saved = Math.max(0, m.brand - m.dupe);
+        state.balance -= m.dupe;
+        const stress = getFinancialStress();
+        const delta = m.dopamineGain + 5 - stress.penalty;
+        state.dopamine = Math.max(0, state.dopamine + delta);
+        state.logs.push({
+          name: m.name,
+          quadLabel: m.quad.label,
+          tech: m.tech,
+          sev: m.sev,
+          choice: '買平替',
+          outcome: stress.penalty > 0 ? `省錢成功(${stress.note})` : '平替真香省錢',
+          outcomeType: stress.penalty >= 20 ? 'fail' : 'save',
+          dopamineDelta: delta,
+          actualCost: m.dupe
+        });
+        const stressText = stress.penalty > 0 ? `，但${stress.note}` : '，含省錢加碼 +5';
+        showFeedback(
+          stress.penalty >= 20 ? 'danger' : 'success',
+          `🎉 平替真香！「${m.name}」省錢成功（快樂 ${formatDelta(delta)} 分${stressText}）`,
+          `只花 ${formatNT(m.dupe)} 就滿足需求，省下 ${formatNT(saved)}！`,
+          buildMetricBadges('本次扣款（平替）', m.dupe, delta, [`省下金額：${formatNT(saved)}`])
+        );
+      }
+    }
+
+    function resolvePendingFailure(action) {
+      const m = state.pendingFailure;
+      if (!m) return;
+      state.pendingFailure = null;
+
+      if (action === 'rebuy-brand') {
+        state.balance -= m.brand;
+        const stress = getFinancialStress();
+        const relief = m.dopamineGain > 0 ? m.dopamineGain : 0;
+        const delta = relief - stress.penalty;
+        state.dopamine = Math.max(0, state.dopamine + delta);
+        state.logs.push({
+          name: `${m.name}（故障後補買）`,
+          quadLabel: m.quad.label,
+          tech: m.tech,
+          sev: m.sev,
+          choice: '重買大牌',
+          outcome: stress.penalty > 0 ? `止血避坑(${stress.note})` : '止血買回大牌',
+          outcomeType: stress.penalty >= 20 ? 'fail' : 'safe',
+          dopamineDelta: delta,
+          actualCost: m.brand
+        });
+        const total = m.dupe + m.brand;
+        const stressText = stress.penalty > 0 ? `（含${stress.note}）` : '';
+        showFeedback(
+          state.balance <= 0 ? 'danger' : 'info',
+          `已選擇重買「${m.name}」大牌原廠${stressText}${state.balance <= 0 ? '，本月預算已破產！' : ''}`,
+          `平替 ${formatNT(m.dupe)} ＋ 大牌 ${formatNT(m.brand)}，此品項累積花費 ${formatNT(total)}。`,
+          buildMetricBadges('本次補買扣款', m.brand, delta, [`此品項累計：${formatNT(total)}`])
+        );
+      } else if (action === 'rebuy-dupe') {
+        runDupeAttempt(m);
+      } else if (action === 'give-up') {
+        const regret = m.sev >= 3 ? -3 : 0;
+        state.dopamine = Math.max(0, state.dopamine + regret);
+        state.logs.push({
+          name: `${m.name}（故障後放棄）`,
+          quadLabel: m.quad.label,
+          tech: m.tech,
+          sev: m.sev,
+          choice: '認賠放棄',
+          outcome: '止損不重買',
+          outcomeType: 'safe',
+          dopamineDelta: regret,
+          actualCost: 0
+        });
+        showFeedback(
+          'info',
+          `已認賠放棄「${m.name}」，停止繼續花錢`,
+          `不再追加購買，將損失控制在已支出的平替費用 ${formatNT(m.dupe)}。`,
+          buildMetricBadges('本次追加扣款', 0, regret)
+        );
+      }
+      updateWalletUI();
+      renderLogs();
+      updateMatrixChart(m);
+    }
+
+    function handleDecision(mode) {
+      const m = getMetrics();
+      if (mode === 'brand') {
+        state.pendingFailure = null;
+        state.balance -= m.brand;
+        const stress = getFinancialStress();
+        const delta = m.dopamineGain - stress.penalty;
+        state.dopamine = Math.max(0, state.dopamine + delta);
+        state.logs.push({
+          name: m.name,
+          quadLabel: m.quad.label,
+          tech: m.tech,
+          sev: m.sev,
+          choice: '直上大牌',
+          outcome: stress.penalty > 0 ? `零風險(${stress.note})` : '穩定零風險',
+          outcomeType: stress.penalty >= 20 ? 'fail' : 'safe',
+          dopamineDelta: delta,
+          actualCost: m.brand
+        });
+        const stressText = stress.penalty > 0 ? `（含${stress.note}）` : '';
+        if (state.balance <= 0) {
+          showFeedback(
+            'danger',
+            `買了「${m.name}」大牌（快樂 ${formatDelta(delta)} 分${stressText}），本月預算已破產！`,
+            `花費 ${formatNT(m.brand)} 雖然安心，但超出可支配餘額引發財務焦慮。`,
+            buildMetricBadges('本次扣款（大牌）', m.brand, delta)
+          );
+        } else if (stress.penalty > 0) {
+          showFeedback(
+            'info',
+            `已購買「${m.name}」大牌原廠（快樂 ${formatDelta(delta)} 分${stressText}）`,
+            `支出 ${formatNT(m.brand)} 成功避坑，但餘額低於 25% 進入吃土警戒。`,
+            buildMetricBadges('本次扣款（大牌）', m.brand, delta)
+          );
+        } else {
+          showFeedback(
+            'info',
+            `已購買「${m.name}」大牌原廠（快樂 ${formatDelta(delta)} 分）`,
+            `支出 ${formatNT(m.brand)}，成功對沖 ${Math.round(m.prob * 100)}% 故障風險。`,
+            buildMetricBadges('本次扣款（大牌）', m.brand, delta)
+          );
+        }
+      } else {
+        runDupeAttempt(m);
+      }
+      updateWalletUI();
+      renderLogs();
+      updateMatrixChart(m);
+    }
+
+    function initCharts() {
+      const ctxCost = document.getElementById('costChart').getContext('2d');
+      costChart = new Chart(ctxCost, {
+        type: 'bar',
+        data: {
+          labels: ['平替標價', '大牌標價', '若故障換購總成本'],
+          datasets: [{
+            label: '金額 (NT$)',
+            data: [590, 4190, 4780],
+            backgroundColor: ['#94a3b8', '#0f172a', '#e11d48'],
+            borderRadius: 8,
+            barThickness: 36
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => formatNT(ctx.raw)
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              grid: { color: '#f1f5f9' },
+              ticks: { font: { size: 11 } }
+            },
+            x: {
+              grid: { display: false },
+              ticks: { font: { size: 11, weight: '600' } }
+            }
+          }
+        }
+      });
+
+      // Quadrant background plugin
+      const quadrantPlugin = {
+        id: 'quadrantBg',
+        beforeDraw(chart) {
+          const { ctx, chartArea: { left, top, right, bottom }, scales: { x, y } } = chart;
+          const midX = x.getPixelForValue(3);
+          const midY = y.getPixelForValue(3);
+          ctx.save();
+          // Q2 Top-Left (Amber)
+          ctx.fillStyle = 'rgba(254, 243, 199, 0.45)';
+          ctx.fillRect(left, top, midX - left, midY - top);
+          // Q1 Top-Right (Rose)
+          ctx.fillStyle = 'rgba(254, 226, 226, 0.55)';
+          ctx.fillRect(midX, top, right - midX, midY - top);
+          // Q3 Bottom-Left (Emerald)
+          ctx.fillStyle = 'rgba(209, 250, 229, 0.45)';
+          ctx.fillRect(left, midY, midX - left, bottom - midY);
+          // Q4 Bottom-Right (Indigo)
+          ctx.fillStyle = 'rgba(224, 231, 255, 0.45)';
+          ctx.fillRect(midX, midY, right - midX, bottom - midY);
+
+          // Quadrant labels
+          ctx.font = '600 10px sans-serif';
+          ctx.fillStyle = '#92400e'; ctx.fillText('Q2 品質驗證', left + 6, top + 14);
+          ctx.fillStyle = '#9f1239'; ctx.fillText('Q1 理性信仰', midX + 6, top + 14);
+          ctx.fillStyle = '#065f46'; ctx.fillText('Q3 聰明平替', left + 6, bottom - 8);
+          ctx.fillStyle = '#3730a3'; ctx.fillText('Q4 情緒價值', midX + 6, bottom - 8);
+          ctx.restore();
+        }
+      };
+
+      const ctxMatrix = document.getElementById('matrixChart').getContext('2d');
+      matrixChart = new Chart(ctxMatrix, {
+        type: 'scatter',
+        data: {
+          datasets: [
+            {
+              label: '當前評估商品',
+              data: [{ x: 5, y: 5, name: 'iPad 觸控筆' }],
+              backgroundColor: '#2563eb',
+              borderColor: '#ffffff',
+              borderWidth: 2,
+              pointRadius: 8,
+              pointHoverRadius: 10
+            },
+            {
+              label: '歷史決策紀錄',
+              data: [],
+              backgroundColor: '#64748b',
+              pointRadius: 5
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => `${ctx.raw.name || '商品'} (門檻:${ctx.raw.x}, 代價:${ctx.raw.y})`
+              }
+            }
+          },
+          scales: {
+            x: {
+              min: 0.5, max: 5.5,
+              title: { display: true, text: '技術門檻 (1極低 → 5極高)', font: { size: 11 } },
+              ticks: { stepSize: 1 }
+            },
+            y: {
+              min: 0.5, max: 5.5,
+              title: { display: true, text: '故障代價 (1無感 → 5崩潰)', font: { size: 11 } },
+              ticks: { stepSize: 1 }
+            }
+          }
+        },
+        plugins: [quadrantPlugin]
+      });
+    }
+
+    function updateCostChart(m) {
+      if (!costChart) return;
+      costChart.data.datasets[0].data = [m.dupe, m.brand, Math.round(m.replacementCost)];
+      costChart.update();
+    }
+
+    function updateMatrixChart(m) {
+      if (!matrixChart) return;
+      // Add slight jitter for visual clarity when points overlap
+      matrixChart.data.datasets[0].data = [{ x: m.tech, y: m.sev, name: m.name }];
+      matrixChart.data.datasets[1].data = state.logs.map((l, idx) => ({
+        x: l.tech + ((idx % 3 - 1) * 0.06),
+        y: l.sev + (((idx + 1) % 3 - 1) * 0.06),
+        name: l.name
+      }));
+      matrixChart.update();
+    }
+
+    // Event Listeners
+    [elItemName, elBrandPrice, elDupePrice, elUsageFreq, elSeverity, elTech, elExpectedDopamine].forEach(el => {
+      el.addEventListener('input', updatePreview);
+      el.addEventListener('change', updatePreview);
+    });
+
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.preset;
+        const p = PRESETS[key];
+        if (!p) return;
+        elItemName.value = p.name;
+        elBrandPrice.value = p.brand;
+        elDupePrice.value = p.dupe;
+        elUsageFreq.value = p.freq;
+        elSeverity.value = p.sev;
+        elTech.value = p.tech;
+        elExpectedDopamine.value = p.dopa || 15;
+        document.querySelectorAll('.preset-btn').forEach(b => {
+          b.className = b === btn
+            ? 'preset-btn text-xs px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 font-medium transition'
+            : 'preset-btn text-xs px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 font-medium transition';
+        });
+        updatePreview();
+      });
+    });
+
+    document.getElementById('btn-apply-budget').addEventListener('click', () => {
+      const val = Math.max(1000, Number(elInitialBudget.value) || 15000);
+      const dopaVal = Math.max(0, Number(elInitialDopamine.value) || 0);
+      state.initialBudget = val;
+      state.initialDopamine = dopaVal;
+      state.balance = val;
+      state.dopamine = dopaVal;
+      state.buyTwiceCount = 0;
+      state.pendingFailure = null;
+      state.logs = [];
+      elFeedbackBanner.classList.add('hidden');
+      updateWalletUI();
+      renderLogs();
+      updatePreview();
+    });
+
+    document.getElementById('btn-reset-all').addEventListener('click', () => {
+      elInitialBudget.value = 15000;
+      elInitialDopamine.value = 70;
+      state.initialBudget = 15000;
+      state.initialDopamine = 70;
+      state.balance = 15000;
+      state.dopamine = 70;
+      state.buyTwiceCount = 0;
+      state.logs = [];
+      elFeedbackBanner.classList.add('hidden');
+      updateWalletUI();
+      renderLogs();
+      updatePreview();
+    });
+
+    document.getElementById('btn-close-banner').addEventListener('click', () => {
+      state.pendingFailure = null;
+      elFeedbackBanner.classList.add('hidden');
+    });
+
+    elFeedbackActions.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-failure-action]');
+      if (!btn) return;
+      resolvePendingFailure(btn.getAttribute('data-failure-action'));
+    });
+
+    document.getElementById('btn-buy-brand').addEventListener('click', () => handleDecision('brand'));
+    document.getElementById('btn-buy-dupe').addEventListener('click', () => handleDecision('dupe'));
+
+    // Init
+    window.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) lucide.createIcons();
+      initCharts();
+      updateWalletUI();
+      updatePreview();
+    });
+  </script>
+</body>
+</html>
