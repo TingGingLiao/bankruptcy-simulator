@@ -49,6 +49,7 @@
       </div>
 
       <div class="w-full sm:w-auto flex items-center justify-between sm:justify-end gap-2.5 sm:gap-5 flex-wrap">
+        <span id="header-month-badge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-blue-600/20 text-blue-300 border border-blue-500/40">第 1 個月</span>
         <div class="bg-slate-800/90 border border-slate-700 rounded-xl px-3 sm:px-3.5 py-1.5 flex items-center gap-2.5 sm:gap-3">
           <div>
             <div class="text-[11px] text-slate-400">本月剩餘娛樂金</div>
@@ -62,7 +63,7 @@
         </div>
         <button id="btn-reset-all" type="button" class="inline-flex items-center gap-1.5 text-xs font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 px-3 py-2 rounded-lg transition">
           <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-          重置本月模擬
+          重置全部模擬
         </button>
       </div>
     </div>
@@ -100,15 +101,23 @@
           <span id="budget-status-pill" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">財務健康</span>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end">
-          <div class="sm:col-span-5">
-            <label class="block text-[11px] font-medium text-slate-500 mb-1" for="input-initial-budget">可支配娛樂預算</label>
+          <div class="sm:col-span-6">
+            <label class="block text-[11px] font-medium text-slate-500 mb-1" for="input-initial-budget">可支配娛樂預算（可自由輸入）</label>
             <div class="relative">
               <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">NT$</span>
-              <input id="input-initial-budget" type="number" min="1000" step="500" value="15000"
+              <input id="input-initial-budget" type="number" min="0" step="100" value="15000"
                 class="w-full pl-11 pr-2 py-2 text-sm font-semibold border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
             </div>
           </div>
-          <div class="sm:col-span-4">
+          <div class="sm:col-span-6">
+            <label class="block text-[11px] font-medium text-slate-500 mb-1" for="input-target-savings">每月希望儲蓄目標（防線）</label>
+            <div class="relative">
+              <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">NT$</span>
+              <input id="input-target-savings" type="number" min="0" step="500" value="3000"
+                class="w-full pl-11 pr-2 py-2 text-sm font-semibold border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none" />
+            </div>
+          </div>
+          <div class="sm:col-span-8">
             <label class="block text-[11px] font-medium text-slate-500 mb-1" for="input-initial-dopamine">基準生活安全感</label>
             <div class="relative">
               <input id="input-initial-dopamine" type="number" min="0" max="200" step="5" value="70"
@@ -116,11 +125,33 @@
               <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">分</span>
             </div>
           </div>
-          <div class="sm:col-span-3">
+          <div class="sm:col-span-4">
             <button id="btn-apply-budget" type="button" class="w-full px-3 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-xl transition">
               套用設定
             </button>
           </div>
+        </div>
+        <div class="mt-3 p-2.5 rounded-xl bg-blue-50/70 border border-blue-200/80 space-y-1.5">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <label for="dgbas-benchmark" class="text-[11px] font-bold text-blue-900 flex items-center gap-1">
+              <i data-lucide="landmark" class="w-3.5 h-3.5 text-blue-600"></i>
+              或一鍵帶入行政院主計總處（114 年）參考基準
+            </label>
+            <a href="https://www.stat.gov.tw/News_Content.aspx?n=3908&s=236588" target="_blank" rel="noopener noreferrer" class="text-[11px] font-semibold text-blue-600 hover:underline">
+              查看官方統計表 ↗
+            </a>
+          </div>
+          <select id="dgbas-benchmark" class="w-full px-2.5 py-1.5 text-xs font-medium border border-blue-200 rounded-lg bg-white text-slate-800 focus:ring-2 focus:ring-blue-500 outline-none">
+            <option value="custom">手動自訂上方金額</option>
+            <option value="per_capita_surplus">全國每人月均儲蓄餘裕：NT$ 8,983（可支配減日常消費）</option>
+            <option value="single_surplus">單身一人戶月均自由餘裕：NT$ 9,791（可支配減基本消費）</option>
+            <option value="per_capita_median">全國每人可支配所得中位數：NT$ 30,570／月</option>
+            <option value="per_capita_mean">全國每人可支配所得平均數：NT$ 37,496／月</option>
+            <option value="single_disposable">單身一人戶月均總可支配所得：NT$ 48,174／月</option>
+          </select>
+          <p id="dgbas-benchmark-note" class="text-[11px] text-slate-600 leading-relaxed">
+            可直接在上方輸入任意金額；若無頭緒，可選用行政院主計總處《114 年家庭收支調查》官方基準（帶入後仍可微調）。
+          </p>
         </div>
         <!-- Progress Bar -->
         <div class="mt-3">
@@ -131,7 +162,14 @@
           <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
             <div id="budget-bar" class="h-full bg-blue-600 transition-all duration-300" style="width: 0%"></div>
           </div>
+          <div id="spendable-allowance-text" class="text-[11px] font-semibold text-emerald-700 mt-1.5">
+            扣除儲蓄目標 NT$ 3,000 後，可安心花用額度：NT$ 12,000
+          </div>
           <p class="text-[11px] text-slate-400 mt-2">💡 基準生活安全感代表剛領到預算、尚未消費時的心理踏實度；後續消費將依期待滿足感疊加，或因吃土與踩雷扣分。</p>
+          <button id="btn-next-month" type="button" class="mt-3 w-full inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-xs">
+            <i data-lucide="calendar-check" class="w-4 h-4"></i>
+            結算第 1 個月 → 進入第 2 個月（重新領固定預算）
+          </button>
         </div>
       </div>
 
@@ -194,10 +232,10 @@
               <span id="dopamine-gain-label" class="text-xs font-bold text-amber-600">+15 分</span>
             </div>
             <input id="expected-dopamine" type="range" min="-20" max="30" value="15" class="w-full accent-amber-500 cursor-pointer" />
-            <div class="flex justify-between text-[11px] text-slate-400">
-              <span>-20 無奈必要支出</span>
-              <span>0 無感剛需</span>
-              <span>+30 極度開心</span>
+            <div class="relative h-4 text-[11px] text-slate-400 mt-0.5">
+              <span class="absolute left-0">-20 無奈必要支出</span>
+              <span class="absolute -translate-x-1/2 whitespace-nowrap" style="left: 40%;">0 無感剛需</span>
+              <span class="absolute right-0">+30 極度開心</span>
             </div>
           </div>
 
@@ -325,10 +363,96 @@
         </div>
       </div>
 
+      <!-- Multi-Month Settlement History -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+              <i data-lucide="calendar-range" class="w-4 h-4 text-emerald-600"></i>
+              歷月結算與儲蓄達成紀錄
+            </h3>
+            <p class="text-xs text-slate-500 mt-0.5">每月重新領固定預算；上月未花完餘額另計入累積儲蓄，快樂值延續至下個月</p>
+          </div>
+          <div class="flex flex-wrap gap-2 text-xs font-semibold">
+            <span id="total-saved-badge" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">累積結餘：NT$ 0</span>
+            <span id="savings-rate-badge" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">儲蓄達標：0 / 0 個月</span>
+          </div>
+        </div>
+
+        <div id="history-empty" class="text-center py-6 border-2 border-dashed border-slate-200 rounded-xl text-slate-400 text-xs">
+          尚未結算過任何月份。完成本月消費後，可點左側「結算第 1 個月 → 進入第 2 個月」開始跨月追蹤！
+        </div>
+
+        <div id="history-table-wrap" class="hidden overflow-x-auto -mx-2 px-2">
+          <table class="w-full min-w-[560px] text-left border-collapse text-xs whitespace-nowrap">
+            <thead>
+              <tr class="border-b border-slate-200 text-slate-500">
+                <th class="py-2 pr-3 font-semibold">月份</th>
+                <th class="py-2 px-3 text-right font-semibold">固定預算</th>
+                <th class="py-2 px-3 text-right font-semibold">本月支出</th>
+                <th class="py-2 px-3 text-right font-semibold">期末結餘（實存）</th>
+                <th class="py-2 px-3 font-semibold">儲蓄達標</th>
+                <th class="py-2 px-3 text-center font-semibold">踩雷</th>
+                <th class="py-2 pl-3 text-right font-semibold">期末快樂值</th>
+              </tr>
+            </thead>
+            <tbody id="history-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
     </section>
   </main>
 
+  <footer class="max-w-7xl w-full mx-auto px-4 sm:px-6 pb-6 text-center text-[11px] text-slate-400">
+    本模擬器僅紀錄匿名操作與決策數據，供學術研究與課程分析使用，不蒐集任何個人識別資訊。
+  </footer>
+
   <script>
+    // ★ 雲端收案設定：將部署好的 Google Apps Script 網頁應用程式網址貼在下方引號內即可自動寫入 Google 試算表
+    const GAS_WEBAPP_URL = '';
+
+    function createSessionId() {
+      return 'S_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+    }
+
+    function sendToGoogleSheet(m, choice, outcome, actualCost, dopamineDelta) {
+      if (!GAS_WEBAPP_URL) return;
+      try {
+        const payload = {
+          timestamp: new Date().toISOString(),
+          sessionId: state.sessionId,
+          month: state.month,
+          initialBudget: state.initialBudget,
+          targetSavings: state.targetSavings,
+          savingsBreached: state.targetSavings > 0 && state.balance < state.targetSavings,
+          initialDopamine: state.initialDopamine,
+          benchmarkSource: elDgbasBenchmark.value,
+          itemName: m.name,
+          brandPrice: m.brand,
+          dupePrice: m.dupe,
+          usageFreq: m.freq,
+          failureSeverity: m.sev,
+          techComplexity: m.tech,
+          quadrant: m.quad.code,
+          expectedDopamine: m.dopamineGain,
+          failureProb: m.prob,
+          choice: choice,
+          outcome: outcome,
+          actualCost: actualCost,
+          dopamineDelta: dopamineDelta,
+          balanceAfter: state.balance,
+          dopamineAfter: state.dopamine
+        };
+        fetch(GAS_WEBAPP_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        }).catch(() => {});
+      } catch (e) {}
+    }
+
     // Presets
     const PRESETS = {
       pencil: { name: 'iPad 觸控筆', brand: 4190, dupe: 590, freq: 7, sev: 5, tech: 5, dopa: 15 },
@@ -349,7 +473,11 @@
 
     // State
     const state = {
+      sessionId: createSessionId(),
+      month: 1,
+      monthlyHistory: [],
       initialBudget: 15000,
+      targetSavings: 3000,
       initialDopamine: 70,
       balance: 15000,
       dopamine: 70,
@@ -358,10 +486,44 @@
     };
 
     // DOM Elements
+    const DGBAS_114_BENCHMARKS = {
+      per_capita_surplus: {
+        amount: 8983,
+        note: '114 年每人可支配所得平均 NT$ 449,951 − 消費支出 NT$ 342,155 ＝ 年儲蓄 NT$ 107,796（÷12 個月）'
+      },
+      single_surplus: {
+        amount: 9791,
+        note: '114 年一人戶平均可支配所得 NT$ 578,086 − 消費支出 NT$ 460,598 ＝ 年餘裕 NT$ 117,488（÷12 個月）'
+      },
+      per_capita_median: {
+        amount: 30570,
+        note: '114 年全國每人可支配所得中位數 NT$ 366,841 ÷ 12 個月（含日常必要生活費）'
+      },
+      per_capita_mean: {
+        amount: 37496,
+        note: '114 年全國每人可支配所得平均數 NT$ 449,951 ÷ 12 個月（含日常必要生活費）'
+      },
+      single_disposable: {
+        amount: 48174,
+        note: '114 年單身一人戶平均每戶可支配所得 NT$ 578,086 ÷ 12 個月（含房租與生活費）'
+      }
+    };
+
+    const elDgbasBenchmark = document.getElementById('dgbas-benchmark');
+    const elDgbasNote = document.getElementById('dgbas-benchmark-note');
     const elInitialBudget = document.getElementById('input-initial-budget');
+    const elTargetSavings = document.getElementById('input-target-savings');
+    const elSpendableText = document.getElementById('spendable-allowance-text');
     const elInitialDopamine = document.getElementById('input-initial-dopamine');
     const elExpectedDopamine = document.getElementById('expected-dopamine');
     const elDopamineGainLabel = document.getElementById('dopamine-gain-label');
+    const elHeaderMonthBadge = document.getElementById('header-month-badge');
+    const elBtnNextMonth = document.getElementById('btn-next-month');
+    const elHistoryEmpty = document.getElementById('history-empty');
+    const elHistoryTableWrap = document.getElementById('history-table-wrap');
+    const elHistoryTbody = document.getElementById('history-tbody');
+    const elTotalSavedBadge = document.getElementById('total-saved-badge');
+    const elSavingsRateBadge = document.getElementById('savings-rate-badge');
     const elHeaderBalance = document.getElementById('header-balance');
     const elHeaderDopamine = document.getElementById('header-dopamine');
     const elBudgetStatusPill = document.getElementById('budget-status-pill');
@@ -445,14 +607,15 @@
         : (m.dopamineGain === 0 ? 'text-xs font-bold text-slate-500' : 'text-xs font-bold text-amber-600');
       elLiveQuad.textContent = m.quad.label;
       elLiveQuad.className = `text-xs font-bold px-2 py-0.5 rounded-md ${m.quad.cls}`;
-      if (m.sev >= 4 || (m.sev >= 3 && m.tech >= 4)) {
-        elLiveRiskHint.textContent = '高風險警示：故障衝擊大';
+      const riskScore = m.sev + m.tech;
+      if (riskScore >= 8) {
+        elLiveRiskHint.textContent = `高風險警示：建議選大牌（${riskScore}/10 分）`;
         elLiveRiskHint.className = 'font-bold text-rose-600 text-xs sm:text-sm';
-      } else if (m.sev >= 3 || m.tech >= 3) {
-        elLiveRiskHint.textContent = '中風險注意：留意品管';
+      } else if (riskScore >= 5) {
+        elLiveRiskHint.textContent = `中風險注意：留意品管（${riskScore}/10 分）`;
         elLiveRiskHint.className = 'font-bold text-amber-600 text-xs sm:text-sm';
       } else {
-        elLiveRiskHint.textContent = '低風險：可安心試平替';
+        elLiveRiskHint.textContent = `低風險：可安心試平替（${riskScore}/10 分）`;
         elLiveRiskHint.className = 'font-bold text-emerald-600 text-xs sm:text-sm';
       }
       elLiveReplacementCost.textContent = formatNT(m.replacementCost);
@@ -464,24 +627,55 @@
     }
 
     function updateWalletUI() {
+      elHeaderMonthBadge.textContent = `第 ${state.month} 個月`;
+      elBtnNextMonth.innerHTML = `<i data-lucide="calendar-check" class="w-4 h-4"></i> 結算第 ${state.month} 個月 → 進入第 ${state.month + 1} 個月（重新領固定預算）`;
+      if (window.lucide) lucide.createIcons();
       elHeaderBalance.textContent = formatNT(state.balance);
       elHeaderDopamine.textContent = `${Math.max(0, state.dopamine)} 分`;
 
       const spent = state.initialBudget - state.balance;
       const pct = state.initialBudget > 0 ? Math.min(100, Math.max(0, Math.round((spent / state.initialBudget) * 100))) : 100;
+      const ratio = state.initialBudget > 0 ? (state.balance / state.initialBudget) : 0;
       elBudgetPctText.textContent = `已使用 ${pct}%`;
       elBudgetBar.style.width = `${pct}%`;
+
+      if (state.targetSavings > 0) {
+        const safeSpendable = Math.max(0, state.balance - state.targetSavings);
+        if (state.balance <= 0) {
+          elSpendableText.textContent = `已破產！完全無法達成儲蓄目標 ${formatNT(state.targetSavings)}`;
+          elSpendableText.className = 'text-[11px] font-semibold text-rose-600 mt-1.5';
+        } else if (state.balance < state.targetSavings) {
+          elSpendableText.textContent = `⚠️ 已動用儲蓄目標（儲蓄防線 ${formatNT(state.targetSavings)}，目前短少 ${formatNT(state.targetSavings - state.balance)}）`;
+          elSpendableText.className = 'text-[11px] font-semibold text-orange-600 mt-1.5';
+        } else {
+          elSpendableText.textContent = `扣除儲蓄目標 ${formatNT(state.targetSavings)} 後，還可安心花用：${formatNT(safeSpendable)}`;
+          elSpendableText.className = 'text-[11px] font-semibold text-emerald-700 mt-1.5';
+        }
+      } else {
+        elSpendableText.textContent = '未設定儲蓄目標（全額皆為可花用預算）';
+        elSpendableText.className = 'text-[11px] font-medium text-slate-500 mt-1.5';
+      }
 
       if (state.balance <= 0) {
         elHeaderBalance.className = 'text-base sm:text-lg font-extrabold text-rose-400';
         elBudgetBar.className = 'h-full bg-rose-600 transition-all duration-300';
         elBudgetStatusPill.textContent = '本月已破產！';
         elBudgetStatusPill.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 border border-rose-300';
-      } else if (pct >= 75) {
+      } else if (state.targetSavings > 0 && state.balance < state.targetSavings) {
+        elHeaderBalance.className = 'text-base sm:text-lg font-extrabold text-orange-400';
+        elBudgetBar.className = 'h-full bg-orange-500 transition-all duration-300';
+        elBudgetStatusPill.textContent = '已動用儲蓄！';
+        elBudgetStatusPill.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-orange-50 text-orange-700 border border-orange-200';
+      } else if (ratio <= 0.25) {
         elHeaderBalance.className = 'text-base sm:text-lg font-extrabold text-amber-400';
         elBudgetBar.className = 'h-full bg-amber-500 transition-all duration-300';
         elBudgetStatusPill.textContent = '吃土警報';
         elBudgetStatusPill.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200';
+      } else if (ratio <= 0.5) {
+        elHeaderBalance.className = 'text-base sm:text-lg font-extrabold text-yellow-300';
+        elBudgetBar.className = 'h-full bg-yellow-500 transition-all duration-300';
+        elBudgetStatusPill.textContent = '預算過半注意';
+        elBudgetStatusPill.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-yellow-50 text-yellow-700 border border-yellow-200';
       } else {
         elHeaderBalance.className = 'text-base sm:text-lg font-extrabold text-emerald-400';
         elBudgetBar.className = 'h-full bg-blue-600 transition-all duration-300';
@@ -529,6 +723,87 @@
       }
     }
 
+    function renderMonthlyHistory() {
+      const hist = state.monthlyHistory;
+      const totalSaved = hist.reduce((sum, h) => sum + h.endBalance, 0);
+      const hitCount = hist.filter(h => h.savedSuccess).length;
+      elTotalSavedBadge.textContent = `累積結餘：${formatNT(totalSaved)}`;
+      elTotalSavedBadge.className = totalSaved >= 0
+        ? 'px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200'
+        : 'px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200';
+      elSavingsRateBadge.textContent = `儲蓄達標：${hitCount} / ${hist.length} 個月`;
+
+      if (hist.length === 0) {
+        elHistoryEmpty.classList.remove('hidden');
+        elHistoryTableWrap.classList.add('hidden');
+        return;
+      }
+      elHistoryEmpty.classList.add('hidden');
+      elHistoryTableWrap.classList.remove('hidden');
+
+      elHistoryTbody.innerHTML = hist.slice().reverse().map(h => {
+        const badge = h.endBalance <= 0
+          ? '<span class="px-2 py-0.5 rounded-md font-semibold bg-rose-100 text-rose-700">本月破產</span>'
+          : (h.savedSuccess
+            ? '<span class="px-2 py-0.5 rounded-md font-semibold bg-emerald-100 text-emerald-700">達標 ✓</span>'
+            : '<span class="px-2 py-0.5 rounded-md font-semibold bg-amber-100 text-amber-700">未達標</span>');
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 pr-3 font-bold text-slate-800">第 ${h.month} 個月</td>
+            <td class="py-2.5 px-3 text-right text-slate-600">${formatNT(h.initialBudget)}</td>
+            <td class="py-2.5 px-3 text-right font-semibold text-slate-700">${formatNT(h.totalSpent)}</td>
+            <td class="py-2.5 px-3 text-right font-bold ${h.endBalance >= 0 ? 'text-emerald-700' : 'text-rose-600'}">${formatNT(h.endBalance)}</td>
+            <td class="py-2.5 px-3">${badge}</td>
+            <td class="py-2.5 px-3 text-center text-slate-600">${h.buyTwiceCount} 次</td>
+            <td class="py-2.5 pl-3 text-right font-bold text-amber-600">${h.endDopamine} 分</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function nextMonth() {
+      const totalSpent = state.initialBudget - state.balance;
+      const endBalance = state.balance;
+      const savedSuccess = state.targetSavings > 0 ? (endBalance >= state.targetSavings) : (endBalance >= 0);
+
+      state.monthlyHistory.push({
+        month: state.month,
+        initialBudget: state.initialBudget,
+        targetSavings: state.targetSavings,
+        totalSpent,
+        endBalance,
+        savedSuccess,
+        buyTwiceCount: state.buyTwiceCount,
+        endDopamine: state.dopamine
+      });
+
+      const finishedMonth = state.month;
+      state.month += 1;
+      state.balance = state.initialBudget;
+      if (savedSuccess && endBalance > 0) {
+        state.dopamine += 3;
+      }
+      state.buyTwiceCount = 0;
+      state.pendingFailure = null;
+      state.logs = [];
+
+      const bonusNote = (savedSuccess && endBalance > 0) ? '（達成儲蓄目標，下月快樂值 +3）' : '';
+      showFeedback(
+        endBalance <= 0 ? 'danger' : (savedSuccess ? 'success' : 'info'),
+        `📅 已結算第 ${finishedMonth} 個月，歡迎來到第 ${state.month} 個月！`,
+        `上月支出 ${formatNT(totalSpent)}，期末結餘 ${formatNT(endBalance)} 已另計入歷月儲蓄${bonusNote}。本月已重新領取固定預算 ${formatNT(state.initialBudget)}！`,
+        [
+          `上月實存：${formatNT(endBalance)}`,
+          `本月新預算：${formatNT(state.balance)}`,
+          `延續快樂值：${state.dopamine} 分`
+        ]
+      );
+
+      updateWalletUI();
+      renderLogs();
+      renderMonthlyHistory();
+    }
+
     function renderLogs() {
       elBuyTwiceCounter.textContent = `雙重花費踩雷：${state.buyTwiceCount} 次`;
       if (state.logs.length === 0) {
@@ -570,10 +845,21 @@
       const ratio = state.initialBudget > 0 ? (state.balance / state.initialBudget) : 0;
       if (state.balance <= 0) {
         return { penalty: 20, note: '破產焦慮 -20' };
-      } else if (ratio <= 0.25) {
-        return { penalty: 8, note: '吃土緊繃 -8' };
       }
-      return { penalty: 0, note: '' };
+      let penalty = 0;
+      const notes = [];
+      if (ratio <= 0.25) {
+        penalty += 8;
+        notes.push('吃土緊繃 -8');
+      } else if (ratio <= 0.5) {
+        penalty += 3;
+        notes.push('預算過半 -3');
+      }
+      if (state.targetSavings > 0 && state.balance < state.targetSavings) {
+        penalty += 5;
+        notes.push('動用儲蓄 -5');
+      }
+      return { penalty, note: notes.join('、') };
     }
 
     function formatDelta(val) {
@@ -595,23 +881,25 @@
       if (roll < m.prob) {
         state.balance -= m.dupe;
         const stress = getFinancialStress();
-        const sevPenalty = m.sev * 4;
-        const baseLoss = m.dopamineGain >= 0 ? (m.dopamineGain + sevPenalty) : (Math.abs(m.dopamineGain) + sevPenalty);
-        const penalty = -(baseLoss + stress.penalty);
+        const sevPenalty = m.sev * 2;
+        const moodBase = m.dopamineGain < 0 ? m.dopamineGain : 0;
+        const penalty = moodBase - sevPenalty - stress.penalty;
         state.dopamine = Math.max(0, state.dopamine + penalty);
         state.buyTwiceCount += 1;
         state.pendingFailure = { ...m };
+        const failOutcome = stress.penalty > 0 ? `平替故障(${stress.note})` : '平替故障待處理';
         state.logs.push({
           name: m.name,
           quadLabel: m.quad.label,
           tech: m.tech,
           sev: m.sev,
           choice: '買平替',
-          outcome: stress.penalty > 0 ? `平替故障(${stress.note})` : '平替故障待處理',
+          outcome: failOutcome,
           outcomeType: 'fail',
           dopamineDelta: penalty,
           actualCost: m.dupe
         });
+        sendToGoogleSheet(m, '買平替', failOutcome, m.dupe, penalty);
         const stressText = stress.penalty > 0 ? `（含${stress.note}）` : '';
         const actionsHtml = `
           <span class="w-full sm:w-auto text-xs font-bold mr-1">後續處理方式：</span>
@@ -639,17 +927,19 @@
         const stress = getFinancialStress();
         const delta = m.dopamineGain + 5 - stress.penalty;
         state.dopamine = Math.max(0, state.dopamine + delta);
+        const okOutcome = stress.penalty > 0 ? `省錢成功(${stress.note})` : '平替真香省錢';
         state.logs.push({
           name: m.name,
           quadLabel: m.quad.label,
           tech: m.tech,
           sev: m.sev,
           choice: '買平替',
-          outcome: stress.penalty > 0 ? `省錢成功(${stress.note})` : '平替真香省錢',
+          outcome: okOutcome,
           outcomeType: stress.penalty >= 20 ? 'fail' : 'save',
           dopamineDelta: delta,
           actualCost: m.dupe
         });
+        sendToGoogleSheet(m, '買平替', okOutcome, m.dupe, delta);
         const stressText = stress.penalty > 0 ? `，但${stress.note}` : '，含省錢加碼 +5';
         showFeedback(
           stress.penalty >= 20 ? 'danger' : 'success',
@@ -671,17 +961,19 @@
         const relief = m.dopamineGain > 0 ? m.dopamineGain : 0;
         const delta = relief - stress.penalty;
         state.dopamine = Math.max(0, state.dopamine + delta);
+        const rebuyOutcome = stress.penalty > 0 ? `止血避坑(${stress.note})` : '止血買回大牌';
         state.logs.push({
           name: `${m.name}（故障後補買）`,
           quadLabel: m.quad.label,
           tech: m.tech,
           sev: m.sev,
           choice: '重買大牌',
-          outcome: stress.penalty > 0 ? `止血避坑(${stress.note})` : '止血買回大牌',
+          outcome: rebuyOutcome,
           outcomeType: stress.penalty >= 20 ? 'fail' : 'safe',
           dopamineDelta: delta,
           actualCost: m.brand
         });
+        sendToGoogleSheet(m, '重買大牌', rebuyOutcome, m.brand, delta);
         const total = m.dupe + m.brand;
         const stressText = stress.penalty > 0 ? `（含${stress.note}）` : '';
         showFeedback(
@@ -706,6 +998,7 @@
           dopamineDelta: regret,
           actualCost: 0
         });
+        sendToGoogleSheet(m, '認賠放棄', '止損不重買', 0, regret);
         showFeedback(
           'info',
           `已認賠放棄「${m.name}」，停止繼續花錢`,
@@ -726,17 +1019,19 @@
         const stress = getFinancialStress();
         const delta = m.dopamineGain - stress.penalty;
         state.dopamine = Math.max(0, state.dopamine + delta);
+        const brandOutcome = stress.penalty > 0 ? `零風險(${stress.note})` : '穩定零風險';
         state.logs.push({
           name: m.name,
           quadLabel: m.quad.label,
           tech: m.tech,
           sev: m.sev,
           choice: '直上大牌',
-          outcome: stress.penalty > 0 ? `零風險(${stress.note})` : '穩定零風險',
+          outcome: brandOutcome,
           outcomeType: stress.penalty >= 20 ? 'fail' : 'safe',
           dopamineDelta: delta,
           actualCost: m.brand
         });
+        sendToGoogleSheet(m, '直上大牌', brandOutcome, m.brand, delta);
         const stressText = stress.penalty > 0 ? `（含${stress.note}）` : '';
         if (state.balance <= 0) {
           showFeedback(
@@ -749,7 +1044,7 @@
           showFeedback(
             'info',
             `已購買「${m.name}」大牌原廠（快樂 ${formatDelta(delta)} 分${stressText}）`,
-            `支出 ${formatNT(m.brand)} 成功避坑，但餘額低於 25% 進入吃土警戒。`,
+            `支出 ${formatNT(m.brand)} 成功避坑，但餘額已進入「${stress.note}」警戒區。`,
             buildMetricBadges('本次扣款（大牌）', m.brand, delta)
           );
         } else {
@@ -933,13 +1228,16 @@
       });
     });
 
-    document.getElementById('btn-apply-budget').addEventListener('click', () => {
-      const val = Math.max(1000, Number(elInitialBudget.value) || 15000);
+    function applyInitialSettings() {
+      const val = Math.max(0, Number(elInitialBudget.value) || 0);
+      const savVal = Math.max(0, Number(elTargetSavings.value) || 0);
       const dopaVal = Math.max(0, Number(elInitialDopamine.value) || 0);
       state.initialBudget = val;
+      state.targetSavings = savVal;
       state.initialDopamine = dopaVal;
       state.balance = val;
       state.dopamine = dopaVal;
+      state.sessionId = createSessionId();
       state.buyTwiceCount = 0;
       state.pendingFailure = null;
       state.logs = [];
@@ -947,15 +1245,61 @@
       updateWalletUI();
       renderLogs();
       updatePreview();
+    }
+
+    elDgbasBenchmark.addEventListener('change', () => {
+      const key = elDgbasBenchmark.value;
+      const preset = DGBAS_114_BENCHMARKS[key];
+      if (!preset) {
+        elDgbasNote.textContent = '可自由輸入金額，或直接切換上方行政院主計總處《114 年家庭收支調查》官方基準。';
+        return;
+      }
+      elInitialBudget.value = preset.amount;
+      elDgbasNote.textContent = preset.note;
+      applyInitialSettings();
     });
 
+    elInitialBudget.addEventListener('input', () => {
+      elDgbasBenchmark.value = 'custom';
+      elDgbasNote.textContent = '已切換為自訂可支配預算。';
+    });
+
+    document.getElementById('btn-apply-budget').addEventListener('click', () => {
+      const val = Math.max(0, Number(elInitialBudget.value) || 0);
+      const savVal = Math.max(0, Number(elTargetSavings.value) || 0);
+      const dopaVal = Math.max(0, Number(elInitialDopamine.value) || 0);
+      state.initialBudget = val;
+      state.targetSavings = savVal;
+      state.initialDopamine = dopaVal;
+      state.balance = val;
+      state.dopamine = dopaVal;
+      state.sessionId = createSessionId();
+      state.buyTwiceCount = 0;
+      state.pendingFailure = null;
+      state.logs = [];
+      elFeedbackBanner.classList.add('hidden');
+      updateWalletUI();
+      renderLogs();
+      renderMonthlyHistory();
+      updatePreview();
+    });
+
+    elBtnNextMonth.addEventListener('click', nextMonth);
+
     document.getElementById('btn-reset-all').addEventListener('click', () => {
+      state.month = 1;
+      state.monthlyHistory = [];
+      elDgbasBenchmark.value = 'custom';
+      elDgbasNote.textContent = '可自由輸入金額，或直接切換上方行政院主計總處《114 年家庭收支調查》官方基準。';
       elInitialBudget.value = 15000;
+      elTargetSavings.value = 3000;
       elInitialDopamine.value = 70;
       state.initialBudget = 15000;
+      state.targetSavings = 3000;
       state.initialDopamine = 70;
       state.balance = 15000;
       state.dopamine = 70;
+      state.sessionId = createSessionId();
       state.buyTwiceCount = 0;
       state.logs = [];
       elFeedbackBanner.classList.add('hidden');
