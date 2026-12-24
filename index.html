@@ -1,16 +1,16 @@
-&lt;!DOCTYPE html&gt;
-&lt;html lang=&quot;zh-Hant&quot;&gt;
-&lt;head&gt;
-  &lt;meta charset=&quot;UTF-8&quot; /&gt;
-  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot; /&gt;
-  &lt;title&gt;當代年輕人「破產模擬器」｜消費試錯決策沙盒&lt;/title&gt;
-  &lt;script src=&quot;https://cdn.tailwindcss.com/3.4.17&quot;&gt;&lt;/script&gt;
-  &lt;script src=&quot;https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js&quot;&gt;&lt;/script&gt;
-  &lt;script src=&quot;https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js&quot;&gt;&lt;/script&gt;
-  &lt;style&gt;
-    @import url(&#39;https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Noto+Sans+TC:wght@400;500;600;700;800&amp;display=swap&#39;);
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>當代年輕人「破產模擬器」｜消費試錯決策沙盒</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap');
     body {
-      font-family: &#39;Inter&#39;, &#39;Noto Sans TC&#39;, system-ui, -apple-system, sans-serif;
+      font-family: 'Inter', 'Noto Sans TC', system-ui, -apple-system, sans-serif;
       background-color: #f8fafc;
       color: #0f172a;
     }
@@ -23,30 +23,30 @@
       touch-action: manipulation;
     }
     @media (max-width: 768px) {
-      input[type=&quot;text&quot;], input[type=&quot;number&quot;], select {
+      input[type="text"], input[type="number"], select {
         font-size: 16px !important;
         min-height: 44px;
       }
-      input[type=&quot;range&quot;] {
+      input[type="range"] {
         height: 8px;
       }
     }
-  &lt;/style&gt;
-&lt;/head&gt;
-&lt;body class=&quot;min-h-screen flex flex-col overflow-x-hidden&quot;&gt;
+  </style>
+</head>
+<body class="min-h-screen flex flex-col overflow-x-hidden">
 
-  &lt;!-- Top Navigation &amp; Wallet Status --&gt;
-  &lt;header class=&quot;bg-slate-900 text-white sticky top-0 z-30 shadow-md&quot;&gt;
-    &lt;div class=&quot;max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3&quot;&gt;
-      &lt;div class=&quot;flex items-center gap-2.5&quot;&gt;
-        &lt;div class=&quot;w-9 h-9 rounded-lg bg-blue-600 flex items-center justify-center shrink-0&quot;&gt;
-          &lt;i data-lucide=&quot;wallet&quot; class=&quot;w-5 h-5 text-white&quot;&gt;&lt;/i&gt;
-        &lt;/div&gt;
-        &lt;div&gt;
-          &lt;h1 class=&quot;text-base sm:text-lg font-bold leading-tight tracking-tight&quot;&gt;當代年輕人「破產模擬器」&lt;/h1&gt;
-          &lt;p class=&quot;text-xs text-slate-400&quot;&gt;個人化自由填答 × 試錯成本決策沙盒&lt;/p&gt;
-        &lt;/div&gt;
-      &lt;/div&gt;
+  <!-- Top Navigation & Wallet Status -->
+  <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-lg bg-blue-600 flex items-center justify-center shrink-0">
+          <i data-lucide="wallet" class="w-5 h-5 text-white"></i>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold leading-tight tracking-tight">當代年輕人「破產模擬器」</h1>
+          <p class="text-xs text-slate-400">個人化自由填答 × 試錯成本決策沙盒</p>
+        </div>
+      </div>
 
       <div class="w-full sm:w-auto flex items-center justify-between sm:justify-end gap-2.5 sm:gap-5 flex-wrap">
         <span id="header-month-badge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-blue-600/20 text-blue-300 border border-blue-500/40">第 1 個月</span>
@@ -67,26 +67,26 @@
         </button>
       </div>
     </div>
-  &lt;/header&gt;
+  </header>
 
-  &lt;!-- Bankruptcy / Result Toast Banner --&gt;
-  &lt;div id=&quot;feedback-banner&quot; class=&quot;hidden max-w-7xl w-full mx-auto px-4 sm:px-6 mt-4&quot;&gt;
-    &lt;div id=&quot;feedback-card&quot; class=&quot;rounded-xl p-4 border flex items-start gap-3 shadow-sm&quot;&gt;
-      &lt;div id=&quot;feedback-icon&quot; class=&quot;mt-0.5 shrink-0&quot;&gt;&lt;/div&gt;
-      &lt;div class=&quot;flex-1&quot;&gt;
-        &lt;h3 id=&quot;feedback-title&quot; class=&quot;font-bold text-sm sm:text-base&quot;&gt;&lt;/h3&gt;
-        &lt;p id=&quot;feedback-desc&quot; class=&quot;text-xs sm:text-sm mt-0.5 opacity-90&quot;&gt;&lt;/p&gt;
-        &lt;div id=&quot;feedback-metrics&quot; class=&quot;hidden mt-2 flex flex-wrap gap-2 text-xs font-semibold&quot;&gt;&lt;/div&gt;
-        &lt;div id=&quot;feedback-actions&quot; class=&quot;hidden mt-3 flex flex-wrap items-center gap-2&quot;&gt;&lt;/div&gt;
-      &lt;/div&gt;
-      &lt;button id=&quot;btn-close-banner&quot; type=&quot;button&quot; class=&quot;text-current opacity-60 hover:opacity-100 p-1&quot;&gt;
-        &lt;i data-lucide=&quot;x&quot; class=&quot;w-4 h-4&quot;&gt;&lt;/i&gt;
-      &lt;/button&gt;
-    &lt;/div&gt;
-  &lt;/div&gt;
+  <!-- Bankruptcy / Result Toast Banner -->
+  <div id="feedback-banner" class="hidden max-w-7xl w-full mx-auto px-4 sm:px-6 mt-4">
+    <div id="feedback-card" class="rounded-xl p-4 border flex items-start gap-3 shadow-sm">
+      <div id="feedback-icon" class="mt-0.5 shrink-0"></div>
+      <div class="flex-1">
+        <h3 id="feedback-title" class="font-bold text-sm sm:text-base"></h3>
+        <p id="feedback-desc" class="text-xs sm:text-sm mt-0.5 opacity-90"></p>
+        <div id="feedback-metrics" class="hidden mt-2 flex flex-wrap gap-2 text-xs font-semibold"></div>
+        <div id="feedback-actions" class="hidden mt-3 flex flex-wrap items-center gap-2"></div>
+      </div>
+      <button id="btn-close-banner" type="button" class="text-current opacity-60 hover:opacity-100 p-1">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+    </div>
+  </div>
 
-  &lt;!-- Main Workspace --&gt;
-  &lt;main class=&quot;max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6&quot;&gt;
+  <!-- Main Workspace -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6">
 
     <!-- Left Column: Budget Setup & Free Input Form (5 cols) -->
     <section class="lg:col-span-5 space-y-5">
@@ -402,18 +402,18 @@
       </div>
 
     </section>
-  &lt;/main&gt;
+  </main>
 
-  &lt;footer class=&quot;max-w-7xl w-full mx-auto px-4 sm:px-6 pb-6 text-center text-[11px] text-slate-400&quot;&gt;
+  <footer class="max-w-7xl w-full mx-auto px-4 sm:px-6 pb-6 text-center text-[11px] text-slate-400">
     本模擬器僅紀錄匿名操作與決策數據，供學術研究與課程分析使用，不蒐集任何個人識別資訊。
-  &lt;/footer&gt;
+  </footer>
 
-  &lt;script&gt;
+  <script>
     // ★ 雲端收案設定：將部署好的 Google Apps Script 網頁應用程式網址貼在下方引號內即可自動寫入 Google 試算表
-    const GAS_WEBAPP_URL = &#39;&#39;;
+    const GAS_WEBAPP_URL = '';
 
     function createSessionId() {
-      return &#39;S_&#39; + Date.now().toString(36) + &#39;_&#39; + Math.random().toString(36).slice(2, 6);
+      return 'S_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
     }
 
     function sendToGoogleSheet(m, choice, outcome, actualCost, dopamineDelta) {
@@ -425,7 +425,7 @@
           month: state.month,
           initialBudget: state.initialBudget,
           targetSavings: state.targetSavings,
-          savingsBreached: state.targetSavings &gt; 0 &amp;&amp; state.balance &lt; state.targetSavings,
+          savingsBreached: state.targetSavings > 0 && state.balance < state.targetSavings,
           initialDopamine: state.initialDopamine,
           benchmarkSource: elDgbasBenchmark.value,
           itemName: m.name,
@@ -445,30 +445,30 @@
           dopamineAfter: state.dopamine
         };
         fetch(GAS_WEBAPP_URL, {
-          method: &#39;POST&#39;,
-          mode: &#39;no-cors&#39;,
-          headers: { &#39;Content-Type&#39;: &#39;text/plain;charset=utf-8&#39; },
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify(payload)
-        }).catch(() =&gt; {});
+        }).catch(() => {});
       } catch (e) {}
     }
 
     // Presets
     const PRESETS = {
-      pencil: { name: &#39;iPad 觸控筆&#39;, brand: 4190, dupe: 590, freq: 7, sev: 5, tech: 5, dopa: 15 },
-      luggage: { name: &#39;28吋出國行李箱&#39;, brand: 8000, dupe: 1200, freq: 1, sev: 5, tech: 4, dopa: 20 },
-      tshirt: { name: &#39;純棉重磅白T&#39;, brand: 490, dupe: 150, freq: 5, sev: 1, tech: 1, dopa: 10 },
-      blindbox: { name: &#39;潮玩盲盒&#39;, brand: 350, dupe: 120, freq: 2, sev: 2, tech: 3, dopa: 25 }
+      pencil: { name: 'iPad 觸控筆', brand: 4190, dupe: 590, freq: 7, sev: 5, tech: 5, dopa: 15 },
+      luggage: { name: '28吋出國行李箱', brand: 8000, dupe: 1200, freq: 1, sev: 5, tech: 4, dopa: 20 },
+      tshirt: { name: '純棉重磅白T', brand: 490, dupe: 150, freq: 5, sev: 1, tech: 1, dopa: 10 },
+      blindbox: { name: '潮玩盲盒', brand: 350, dupe: 120, freq: 2, sev: 2, tech: 3, dopa: 25 }
     };
 
     const FREQ_LABELS = {
-      1: &#39;每週 1 次（偶爾使用）&#39;,
-      2: &#39;每週 2 次（低頻使用）&#39;,
-      3: &#39;每週 3 次（中度使用）&#39;,
-      4: &#39;每週 4 次（經常使用）&#39;,
-      5: &#39;每週 5 次（高頻使用）&#39;,
-      6: &#39;每週 6 次（幾乎每天）&#39;,
-      7: &#39;每週 7 次（每天使用）&#39;
+      1: '每週 1 次（偶爾使用）',
+      2: '每週 2 次（低頻使用）',
+      3: '每週 3 次（中度使用）',
+      4: '每週 4 次（經常使用）',
+      5: '每週 5 次（高頻使用）',
+      6: '每週 6 次（幾乎每天）',
+      7: '每週 7 次（每天使用）'
     };
 
     // State
@@ -485,140 +485,89 @@
       logs: []
     };
 
-    // Browser localStorage persistence (auto-save across refreshes on the same device/browser)
-    const STORAGE_KEY = &#39;bankruptcy_simulator_state_v1&#39;;
-
-    function saveState() {
-      try {
-        const payload = {
-          sessionId: state.sessionId,
-          month: state.month,
-          monthlyHistory: state.monthlyHistory,
-          initialBudget: state.initialBudget,
-          targetSavings: state.targetSavings,
-          initialDopamine: state.initialDopamine,
-          balance: state.balance,
-          dopamine: state.dopamine,
-          buyTwiceCount: state.buyTwiceCount,
-          logs: state.logs
-        };
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-      } catch (e) {
-        // Ignore storage errors (e.g. private browsing quota restrictions)
-      }
-    }
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return false;
-        const saved = JSON.parse(raw);
-        if (!saved || typeof saved !== &#39;object&#39;) return false;
-        if (saved.sessionId) state.sessionId = saved.sessionId;
-        if (typeof saved.month === &#39;number&#39; &amp;&amp; saved.month &gt;= 1) state.month = saved.month;
-        if (Array.isArray(saved.monthlyHistory)) state.monthlyHistory = saved.monthlyHistory;
-        if (typeof saved.initialBudget === &#39;number&#39; &amp;&amp; saved.initialBudget &gt;= 0) state.initialBudget = saved.initialBudget;
-        if (typeof saved.targetSavings === &#39;number&#39; &amp;&amp; saved.targetSavings &gt;= 0) state.targetSavings = saved.targetSavings;
-        if (typeof saved.initialDopamine === &#39;number&#39;) state.initialDopamine = saved.initialDopamine;
-        if (typeof saved.balance === &#39;number&#39;) state.balance = saved.balance;
-        if (typeof saved.dopamine === &#39;number&#39;) state.dopamine = saved.dopamine;
-        if (typeof saved.buyTwiceCount === &#39;number&#39;) state.buyTwiceCount = saved.buyTwiceCount;
-        if (Array.isArray(saved.logs)) state.logs = saved.logs;
-        return true;
-      } catch (e) {
-        return false;
-      }
-    }
-
-    function clearSavedState() {
-      try {
-        localStorage.removeItem(STORAGE_KEY);
-      } catch (e) {}
-    }
-
     // DOM Elements
     const DGBAS_114_BENCHMARKS = {
       per_capita_surplus: {
         amount: 8983,
-        note: &#39;114 年每人可支配所得平均 NT$ 449,951 − 消費支出 NT$ 342,155 ＝ 年儲蓄 NT$ 107,796（÷12 個月）&#39;
+        note: '114 年每人可支配所得平均 NT$ 449,951 − 消費支出 NT$ 342,155 ＝ 年儲蓄 NT$ 107,796（÷12 個月）'
       },
       single_surplus: {
         amount: 9791,
-        note: &#39;114 年一人戶平均可支配所得 NT$ 578,086 − 消費支出 NT$ 460,598 ＝ 年餘裕 NT$ 117,488（÷12 個月）&#39;
+        note: '114 年一人戶平均可支配所得 NT$ 578,086 − 消費支出 NT$ 460,598 ＝ 年餘裕 NT$ 117,488（÷12 個月）'
       },
       per_capita_median: {
         amount: 30570,
-        note: &#39;114 年全國每人可支配所得中位數 NT$ 366,841 ÷ 12 個月（含日常必要生活費）&#39;
+        note: '114 年全國每人可支配所得中位數 NT$ 366,841 ÷ 12 個月（含日常必要生活費）'
       },
       per_capita_mean: {
         amount: 37496,
-        note: &#39;114 年全國每人可支配所得平均數 NT$ 449,951 ÷ 12 個月（含日常必要生活費）&#39;
+        note: '114 年全國每人可支配所得平均數 NT$ 449,951 ÷ 12 個月（含日常必要生活費）'
       },
       single_disposable: {
         amount: 48174,
-        note: &#39;114 年單身一人戶平均每戶可支配所得 NT$ 578,086 ÷ 12 個月（含房租與生活費）&#39;
+        note: '114 年單身一人戶平均每戶可支配所得 NT$ 578,086 ÷ 12 個月（含房租與生活費）'
       }
     };
 
-    const elDgbasBenchmark = document.getElementById(&#39;dgbas-benchmark&#39;);
-    const elDgbasNote = document.getElementById(&#39;dgbas-benchmark-note&#39;);
-    const elInitialBudget = document.getElementById(&#39;input-initial-budget&#39;);
-    const elTargetSavings = document.getElementById(&#39;input-target-savings&#39;);
-    const elSpendableText = document.getElementById(&#39;spendable-allowance-text&#39;);
-    const elInitialDopamine = document.getElementById(&#39;input-initial-dopamine&#39;);
-    const elExpectedDopamine = document.getElementById(&#39;expected-dopamine&#39;);
-    const elDopamineGainLabel = document.getElementById(&#39;dopamine-gain-label&#39;);
-    const elHeaderMonthBadge = document.getElementById(&#39;header-month-badge&#39;);
-    const elBtnNextMonth = document.getElementById(&#39;btn-next-month&#39;);
-    const elHistoryEmpty = document.getElementById(&#39;history-empty&#39;);
-    const elHistoryTableWrap = document.getElementById(&#39;history-table-wrap&#39;);
-    const elHistoryTbody = document.getElementById(&#39;history-tbody&#39;);
-    const elTotalSavedBadge = document.getElementById(&#39;total-saved-badge&#39;);
-    const elSavingsRateBadge = document.getElementById(&#39;savings-rate-badge&#39;);
-    const elHeaderBalance = document.getElementById(&#39;header-balance&#39;);
-    const elHeaderDopamine = document.getElementById(&#39;header-dopamine&#39;);
-    const elBudgetStatusPill = document.getElementById(&#39;budget-status-pill&#39;);
-    const elBudgetPctText = document.getElementById(&#39;budget-pct-text&#39;);
-    const elBudgetBar = document.getElementById(&#39;budget-bar&#39;);
+    const elDgbasBenchmark = document.getElementById('dgbas-benchmark');
+    const elDgbasNote = document.getElementById('dgbas-benchmark-note');
+    const elInitialBudget = document.getElementById('input-initial-budget');
+    const elTargetSavings = document.getElementById('input-target-savings');
+    const elSpendableText = document.getElementById('spendable-allowance-text');
+    const elInitialDopamine = document.getElementById('input-initial-dopamine');
+    const elExpectedDopamine = document.getElementById('expected-dopamine');
+    const elDopamineGainLabel = document.getElementById('dopamine-gain-label');
+    const elHeaderMonthBadge = document.getElementById('header-month-badge');
+    const elBtnNextMonth = document.getElementById('btn-next-month');
+    const elHistoryEmpty = document.getElementById('history-empty');
+    const elHistoryTableWrap = document.getElementById('history-table-wrap');
+    const elHistoryTbody = document.getElementById('history-tbody');
+    const elTotalSavedBadge = document.getElementById('total-saved-badge');
+    const elSavingsRateBadge = document.getElementById('savings-rate-badge');
+    const elHeaderBalance = document.getElementById('header-balance');
+    const elHeaderDopamine = document.getElementById('header-dopamine');
+    const elBudgetStatusPill = document.getElementById('budget-status-pill');
+    const elBudgetPctText = document.getElementById('budget-pct-text');
+    const elBudgetBar = document.getElementById('budget-bar');
 
-    const elItemName = document.getElementById(&#39;item-name&#39;);
-    const elBrandPrice = document.getElementById(&#39;brand-price&#39;);
-    const elDupePrice = document.getElementById(&#39;dupe-price&#39;);
-    const elUsageFreq = document.getElementById(&#39;usage-freq&#39;);
-    const elFreqLabel = document.getElementById(&#39;freq-label&#39;);
-    const elSeverity = document.getElementById(&#39;failure-severity&#39;);
-    const elTech = document.getElementById(&#39;tech-complexity&#39;);
+    const elItemName = document.getElementById('item-name');
+    const elBrandPrice = document.getElementById('brand-price');
+    const elDupePrice = document.getElementById('dupe-price');
+    const elUsageFreq = document.getElementById('usage-freq');
+    const elFreqLabel = document.getElementById('freq-label');
+    const elSeverity = document.getElementById('failure-severity');
+    const elTech = document.getElementById('tech-complexity');
 
-    const elLiveQuad = document.getElementById(&#39;live-quadrant-badge&#39;);
-    const elLiveRiskHint = document.getElementById(&#39;live-risk-hint&#39;);
-    const elLiveReplacementCost = document.getElementById(&#39;live-replacement-cost&#39;);
-    const elBtnBrandSub = document.getElementById(&#39;btn-brand-sub&#39;);
-    const elBtnDupeSub = document.getElementById(&#39;btn-dupe-sub&#39;);
+    const elLiveQuad = document.getElementById('live-quadrant-badge');
+    const elLiveRiskHint = document.getElementById('live-risk-hint');
+    const elLiveReplacementCost = document.getElementById('live-replacement-cost');
+    const elBtnBrandSub = document.getElementById('btn-brand-sub');
+    const elBtnDupeSub = document.getElementById('btn-dupe-sub');
 
-    const elFeedbackBanner = document.getElementById(&#39;feedback-banner&#39;);
-    const elFeedbackCard = document.getElementById(&#39;feedback-card&#39;);
-    const elFeedbackIcon = document.getElementById(&#39;feedback-icon&#39;);
-    const elFeedbackTitle = document.getElementById(&#39;feedback-title&#39;);
-    const elFeedbackDesc = document.getElementById(&#39;feedback-desc&#39;);
-    const elFeedbackMetrics = document.getElementById(&#39;feedback-metrics&#39;);
-    const elFeedbackActions = document.getElementById(&#39;feedback-actions&#39;);
+    const elFeedbackBanner = document.getElementById('feedback-banner');
+    const elFeedbackCard = document.getElementById('feedback-card');
+    const elFeedbackIcon = document.getElementById('feedback-icon');
+    const elFeedbackTitle = document.getElementById('feedback-title');
+    const elFeedbackDesc = document.getElementById('feedback-desc');
+    const elFeedbackMetrics = document.getElementById('feedback-metrics');
+    const elFeedbackActions = document.getElementById('feedback-actions');
 
-    const elLogEmpty = document.getElementById(&#39;log-empty&#39;);
-    const elLogTableWrap = document.getElementById(&#39;log-table-wrap&#39;);
-    const elLogTbody = document.getElementById(&#39;log-tbody&#39;);
-    const elDiagnosisSummary = document.getElementById(&#39;diagnosis-summary&#39;);
-    const elBuyTwiceCounter = document.getElementById(&#39;buy-twice-counter&#39;);
+    const elLogEmpty = document.getElementById('log-empty');
+    const elLogTableWrap = document.getElementById('log-table-wrap');
+    const elLogTbody = document.getElementById('log-tbody');
+    const elDiagnosisSummary = document.getElementById('diagnosis-summary');
+    const elBuyTwiceCounter = document.getElementById('buy-twice-counter');
 
     // Charts
     let costChart = null;
     let matrixChart = null;
 
     function formatNT(num) {
-      return &#39;NT$ &#39; + Math.round(num).toLocaleString(&#39;zh-TW&#39;);
+      return 'NT$ ' + Math.round(num).toLocaleString('zh-TW');
     }
 
     function getMetrics() {
-      const name = (elItemName.value || &#39;未命名商品&#39;).trim();
+      const name = (elItemName.value || '未命名商品').trim();
       const brand = Math.max(1, Number(elBrandPrice.value) || 0);
       const dupe = Math.max(1, Number(elDupePrice.value) || 0);
       const freq = Number(elUsageFreq.value) || 3;
@@ -627,23 +576,23 @@
       const rawDopa = Number(elExpectedDopamine.value);
       const dopamineGain = Number.isNaN(rawDopa) ? 0 : rawDopa;
 
-      // Internal simulation roll probability: 技術門檻 (最高) &gt; 使用頻率 &gt; 平替價差
+      // Internal simulation roll probability: 技術門檻 (最高) > 使用頻率 > 平替價差
       const priceRatio = brand / Math.max(1, dupe);
-      const priceGapRisk = priceRatio &gt; 1 ? Math.min(0.08, (priceRatio - 1) * 0.015) : 0;
+      const priceGapRisk = priceRatio > 1 ? Math.min(0.08, (priceRatio - 1) * 0.015) : 0;
       const rawProb = (tech * 0.05) + (freq * 0.025) + priceGapRisk - 0.04;
       const prob = Math.min(0.55, Math.max(0.05, Number(rawProb.toFixed(2))));
       const replacementCost = dupe + brand;
 
       // Quadrant classification on 1-5 scale (divider at 3)
-      const highSev = sev &gt;= 3;
-      const highTech = tech &gt;= 3;
-      let quad = { code: &#39;Q3&#39;, label: &#39;Q3 聰明平替區&#39;, cls: &#39;bg-emerald-100 text-emerald-700&#39;, advice: &#39;建議買平替即可&#39; };
-      if (highSev &amp;&amp; highTech) {
-        quad = { code: &#39;Q1&#39;, label: &#39;Q1 理性信仰區&#39;, cls: &#39;bg-rose-100 text-rose-700&#39;, advice: &#39;強烈建議直上大牌&#39; };
-      } else if (highSev &amp;&amp; !highTech) {
-        quad = { code: &#39;Q2&#39;, label: &#39;Q2 品質驗證區&#39;, cls: &#39;bg-amber-100 text-amber-700&#39;, advice: &#39;看安全認證不需追大牌&#39; };
-      } else if (!highSev &amp;&amp; highTech) {
-        quad = { code: &#39;Q4&#39;, label: &#39;Q4 情緒價值區&#39;, cls: &#39;bg-indigo-100 text-indigo-700&#39;, advice: &#39;依預算與喜好決定&#39; };
+      const highSev = sev >= 3;
+      const highTech = tech >= 3;
+      let quad = { code: 'Q3', label: 'Q3 聰明平替區', cls: 'bg-emerald-100 text-emerald-700', advice: '建議買平替即可' };
+      if (highSev && highTech) {
+        quad = { code: 'Q1', label: 'Q1 理性信仰區', cls: 'bg-rose-100 text-rose-700', advice: '強烈建議直上大牌' };
+      } else if (highSev && !highTech) {
+        quad = { code: 'Q2', label: 'Q2 品質驗證區', cls: 'bg-amber-100 text-amber-700', advice: '看安全認證不需追大牌' };
+      } else if (!highSev && highTech) {
+        quad = { code: 'Q4', label: 'Q4 情緒價值區', cls: 'bg-indigo-100 text-indigo-700', advice: '依預算與喜好決定' };
       }
 
       return { name, brand, dupe, freq, sev, tech, dopamineGain, prob, replacementCost, quad };
@@ -652,22 +601,22 @@
     function updatePreview() {
       const m = getMetrics();
       elFreqLabel.textContent = FREQ_LABELS[m.freq] || `${m.freq} 分`;
-      elDopamineGainLabel.textContent = m.dopamineGain &gt; 0 ? `+${m.dopamineGain} 分` : `${m.dopamineGain} 分`;
-      elDopamineGainLabel.className = m.dopamineGain &lt; 0
-        ? &#39;text-xs font-bold text-rose-600&#39;
-        : (m.dopamineGain === 0 ? &#39;text-xs font-bold text-slate-500&#39; : &#39;text-xs font-bold text-amber-600&#39;);
+      elDopamineGainLabel.textContent = m.dopamineGain > 0 ? `+${m.dopamineGain} 分` : `${m.dopamineGain} 分`;
+      elDopamineGainLabel.className = m.dopamineGain < 0
+        ? 'text-xs font-bold text-rose-600'
+        : (m.dopamineGain === 0 ? 'text-xs font-bold text-slate-500' : 'text-xs font-bold text-amber-600');
       elLiveQuad.textContent = m.quad.label;
       elLiveQuad.className = `text-xs font-bold px-2 py-0.5 rounded-md ${m.quad.cls}`;
       const riskScore = m.sev + m.tech;
-      if (riskScore &gt;= 8) {
+      if (riskScore >= 8) {
         elLiveRiskHint.textContent = `高風險警示：建議選大牌（${riskScore}/10 分）`;
-        elLiveRiskHint.className = &#39;font-bold text-rose-600 text-xs sm:text-sm&#39;;
-      } else if (riskScore &gt;= 5) {
+        elLiveRiskHint.className = 'font-bold text-rose-600 text-xs sm:text-sm';
+      } else if (riskScore >= 5) {
         elLiveRiskHint.textContent = `中風險注意：留意品管（${riskScore}/10 分）`;
-        elLiveRiskHint.className = &#39;font-bold text-amber-600 text-xs sm:text-sm&#39;;
+        elLiveRiskHint.className = 'font-bold text-amber-600 text-xs sm:text-sm';
       } else {
         elLiveRiskHint.textContent = `低風險：可安心試平替（${riskScore}/10 分）`;
-        elLiveRiskHint.className = &#39;font-bold text-emerald-600 text-xs sm:text-sm&#39;;
+        elLiveRiskHint.className = 'font-bold text-emerald-600 text-xs sm:text-sm';
       }
       elLiveReplacementCost.textContent = formatNT(m.replacementCost);
       elBtnBrandSub.textContent = `確定支出 ${formatNT(m.brand)}`;
@@ -679,144 +628,143 @@
 
     function updateWalletUI() {
       elHeaderMonthBadge.textContent = `第 ${state.month} 個月`;
-      elBtnNextMonth.innerHTML = `&lt;i data-lucide=&quot;calendar-check&quot; class=&quot;w-4 h-4&quot;&gt;&lt;/i&gt; 結算第 ${state.month} 個月 → 進入第 ${state.month + 1} 個月（重新領固定預算）`;
+      elBtnNextMonth.innerHTML = `<i data-lucide="calendar-check" class="w-4 h-4"></i> 結算第 ${state.month} 個月 → 進入第 ${state.month + 1} 個月（重新領固定預算）`;
       if (window.lucide) lucide.createIcons();
       elHeaderBalance.textContent = formatNT(state.balance);
       elHeaderDopamine.textContent = `${Math.max(0, state.dopamine)} 分`;
 
       const spent = state.initialBudget - state.balance;
-      const pct = state.initialBudget &gt; 0 ? Math.min(100, Math.max(0, Math.round((spent / state.initialBudget) * 100))) : 100;
-      const ratio = state.initialBudget &gt; 0 ? (state.balance / state.initialBudget) : 0;
+      const pct = state.initialBudget > 0 ? Math.min(100, Math.max(0, Math.round((spent / state.initialBudget) * 100))) : 100;
+      const ratio = state.initialBudget > 0 ? (state.balance / state.initialBudget) : 0;
       elBudgetPctText.textContent = `已使用 ${pct}%`;
       elBudgetBar.style.width = `${pct}%`;
 
-      if (state.targetSavings &gt; 0) {
+      if (state.targetSavings > 0) {
         const safeSpendable = Math.max(0, state.balance - state.targetSavings);
-        if (state.balance &lt;= 0) {
+        if (state.balance <= 0) {
           elSpendableText.textContent = `已破產！完全無法達成儲蓄目標 ${formatNT(state.targetSavings)}`;
-          elSpendableText.className = &#39;text-[11px] font-semibold text-rose-600 mt-1.5&#39;;
-        } else if (state.balance &lt; state.targetSavings) {
+          elSpendableText.className = 'text-[11px] font-semibold text-rose-600 mt-1.5';
+        } else if (state.balance < state.targetSavings) {
           elSpendableText.textContent = `⚠️ 已動用儲蓄目標（儲蓄防線 ${formatNT(state.targetSavings)}，目前短少 ${formatNT(state.targetSavings - state.balance)}）`;
-          elSpendableText.className = &#39;text-[11px] font-semibold text-orange-600 mt-1.5&#39;;
+          elSpendableText.className = 'text-[11px] font-semibold text-orange-600 mt-1.5';
         } else {
           elSpendableText.textContent = `扣除儲蓄目標 ${formatNT(state.targetSavings)} 後，還可安心花用：${formatNT(safeSpendable)}`;
-          elSpendableText.className = &#39;text-[11px] font-semibold text-emerald-700 mt-1.5&#39;;
+          elSpendableText.className = 'text-[11px] font-semibold text-emerald-700 mt-1.5';
         }
       } else {
-        elSpendableText.textContent = &#39;未設定儲蓄目標（全額皆為可花用預算）&#39;;
-        elSpendableText.className = &#39;text-[11px] font-medium text-slate-500 mt-1.5&#39;;
+        elSpendableText.textContent = '未設定儲蓄目標（全額皆為可花用預算）';
+        elSpendableText.className = 'text-[11px] font-medium text-slate-500 mt-1.5';
       }
 
-      if (state.balance &lt;= 0) {
-        elHeaderBalance.className = &#39;text-base sm:text-lg font-extrabold text-rose-400&#39;;
-        elBudgetBar.className = &#39;h-full bg-rose-600 transition-all duration-300&#39;;
-        elBudgetStatusPill.textContent = &#39;本月已破產！&#39;;
-        elBudgetStatusPill.className = &#39;text-xs font-semibold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 border border-rose-300&#39;;
-      } else if (state.targetSavings &gt; 0 &amp;&amp; state.balance &lt; state.targetSavings) {
-        elHeaderBalance.className = &#39;text-base sm:text-lg font-extrabold text-orange-400&#39;;
-        elBudgetBar.className = &#39;h-full bg-orange-500 transition-all duration-300&#39;;
-        elBudgetStatusPill.textContent = &#39;已動用儲蓄！&#39;;
-        elBudgetStatusPill.className = &#39;text-xs font-semibold px-2.5 py-0.5 rounded-full bg-orange-50 text-orange-700 border border-orange-200&#39;;
-      } else if (ratio &lt;= 0.25) {
-        elHeaderBalance.className = &#39;text-base sm:text-lg font-extrabold text-amber-400&#39;;
-        elBudgetBar.className = &#39;h-full bg-amber-500 transition-all duration-300&#39;;
-        elBudgetStatusPill.textContent = &#39;吃土警報&#39;;
-        elBudgetStatusPill.className = &#39;text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200&#39;;
-      } else if (ratio &lt;= 0.5) {
-        elHeaderBalance.className = &#39;text-base sm:text-lg font-extrabold text-yellow-300&#39;;
-        elBudgetBar.className = &#39;h-full bg-yellow-500 transition-all duration-300&#39;;
-        elBudgetStatusPill.textContent = &#39;預算過半注意&#39;;
-        elBudgetStatusPill.className = &#39;text-xs font-semibold px-2.5 py-0.5 rounded-full bg-yellow-50 text-yellow-700 border border-yellow-200&#39;;
+      if (state.balance <= 0) {
+        elHeaderBalance.className = 'text-base sm:text-lg font-extrabold text-rose-400';
+        elBudgetBar.className = 'h-full bg-rose-600 transition-all duration-300';
+        elBudgetStatusPill.textContent = '本月已破產！';
+        elBudgetStatusPill.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 border border-rose-300';
+      } else if (state.targetSavings > 0 && state.balance < state.targetSavings) {
+        elHeaderBalance.className = 'text-base sm:text-lg font-extrabold text-orange-400';
+        elBudgetBar.className = 'h-full bg-orange-500 transition-all duration-300';
+        elBudgetStatusPill.textContent = '已動用儲蓄！';
+        elBudgetStatusPill.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-orange-50 text-orange-700 border border-orange-200';
+      } else if (ratio <= 0.25) {
+        elHeaderBalance.className = 'text-base sm:text-lg font-extrabold text-amber-400';
+        elBudgetBar.className = 'h-full bg-amber-500 transition-all duration-300';
+        elBudgetStatusPill.textContent = '吃土警報';
+        elBudgetStatusPill.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200';
+      } else if (ratio <= 0.5) {
+        elHeaderBalance.className = 'text-base sm:text-lg font-extrabold text-yellow-300';
+        elBudgetBar.className = 'h-full bg-yellow-500 transition-all duration-300';
+        elBudgetStatusPill.textContent = '預算過半注意';
+        elBudgetStatusPill.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-yellow-50 text-yellow-700 border border-yellow-200';
       } else {
-        elHeaderBalance.className = &#39;text-base sm:text-lg font-extrabold text-emerald-400&#39;;
-        elBudgetBar.className = &#39;h-full bg-blue-600 transition-all duration-300&#39;;
-        elBudgetStatusPill.textContent = &#39;財務健康&#39;;
-        elBudgetStatusPill.className = &#39;text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200&#39;;
+        elHeaderBalance.className = 'text-base sm:text-lg font-extrabold text-emerald-400';
+        elBudgetBar.className = 'h-full bg-blue-600 transition-all duration-300';
+        elBudgetStatusPill.textContent = '財務健康';
+        elBudgetStatusPill.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
       }
-          saveState();
-    }
+        }
 
-    function showFeedback(type, title, desc, metrics = [], actionsHtml = &#39;&#39;) {
-      elFeedbackBanner.classList.remove(&#39;hidden&#39;);
-      if (type === &#39;danger&#39;) {
-        elFeedbackCard.className = &#39;rounded-xl p-4 border bg-rose-50 border-rose-200 text-rose-900 flex items-start gap-3 shadow-sm&#39;;
-        elFeedbackIcon.innerHTML = &#39;&lt;i data-lucide=&quot;alert-triangle&quot; class=&quot;w-5 h-5 text-rose-600&quot;&gt;&lt;/i&gt;&#39;;
-      } else if (type === &#39;success&#39;) {
-        elFeedbackCard.className = &#39;rounded-xl p-4 border bg-emerald-50 border-emerald-200 text-emerald-900 flex items-start gap-3 shadow-sm&#39;;
-        elFeedbackIcon.innerHTML = &#39;&lt;i data-lucide=&quot;check-circle-2&quot; class=&quot;w-5 h-5 text-emerald-600&quot;&gt;&lt;/i&gt;&#39;;
+    function showFeedback(type, title, desc, metrics = [], actionsHtml = '') {
+      elFeedbackBanner.classList.remove('hidden');
+      if (type === 'danger') {
+        elFeedbackCard.className = 'rounded-xl p-4 border bg-rose-50 border-rose-200 text-rose-900 flex items-start gap-3 shadow-sm';
+        elFeedbackIcon.innerHTML = '<i data-lucide="alert-triangle" class="w-5 h-5 text-rose-600"></i>';
+      } else if (type === 'success') {
+        elFeedbackCard.className = 'rounded-xl p-4 border bg-emerald-50 border-emerald-200 text-emerald-900 flex items-start gap-3 shadow-sm';
+        elFeedbackIcon.innerHTML = '<i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-600"></i>';
       } else {
-        elFeedbackCard.className = &#39;rounded-xl p-4 border bg-blue-50 border-blue-200 text-blue-900 flex items-start gap-3 shadow-sm&#39;;
-        elFeedbackIcon.innerHTML = &#39;&lt;i data-lucide=&quot;shield-check&quot; class=&quot;w-5 h-5 text-blue-600&quot;&gt;&lt;/i&gt;&#39;;
+        elFeedbackCard.className = 'rounded-xl p-4 border bg-blue-50 border-blue-200 text-blue-900 flex items-start gap-3 shadow-sm';
+        elFeedbackIcon.innerHTML = '<i data-lucide="shield-check" class="w-5 h-5 text-blue-600"></i>';
       }
       elFeedbackTitle.textContent = title;
       elFeedbackDesc.textContent = desc;
 
-      if (metrics.length &gt; 0) {
-        elFeedbackMetrics.innerHTML = metrics.map(m =&gt;
-          `&lt;span class=&quot;px-2.5 py-1 rounded-lg bg-white/80 border border-current/15 shadow-xs&quot;&gt;${m}&lt;/span&gt;`
-        ).join(&#39;&#39;);
-        elFeedbackMetrics.classList.remove(&#39;hidden&#39;);
+      if (metrics.length > 0) {
+        elFeedbackMetrics.innerHTML = metrics.map(m =>
+          `<span class="px-2.5 py-1 rounded-lg bg-white/80 border border-current/15 shadow-xs">${m}</span>`
+        ).join('');
+        elFeedbackMetrics.classList.remove('hidden');
       } else {
-        elFeedbackMetrics.innerHTML = &#39;&#39;;
-        elFeedbackMetrics.classList.add(&#39;hidden&#39;);
+        elFeedbackMetrics.innerHTML = '';
+        elFeedbackMetrics.classList.add('hidden');
       }
 
       if (actionsHtml) {
         elFeedbackActions.innerHTML = actionsHtml;
-        elFeedbackActions.classList.remove(&#39;hidden&#39;);
+        elFeedbackActions.classList.remove('hidden');
       } else {
-        elFeedbackActions.innerHTML = &#39;&#39;;
-        elFeedbackActions.classList.add(&#39;hidden&#39;);
+        elFeedbackActions.innerHTML = '';
+        elFeedbackActions.classList.add('hidden');
       }
 
       if (window.lucide) lucide.createIcons();
-      if (window.innerWidth &lt; 1024) {
-        elFeedbackBanner.scrollIntoView({ behavior: &#39;smooth&#39;, block: &#39;nearest&#39; });
+      if (window.innerWidth < 1024) {
+        elFeedbackBanner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }
     }
 
     function renderMonthlyHistory() {
       const hist = state.monthlyHistory;
-      const totalSaved = hist.reduce((sum, h) =&gt; sum + h.endBalance, 0);
-      const hitCount = hist.filter(h =&gt; h.savedSuccess).length;
+      const totalSaved = hist.reduce((sum, h) => sum + h.endBalance, 0);
+      const hitCount = hist.filter(h => h.savedSuccess).length;
       elTotalSavedBadge.textContent = `累積結餘：${formatNT(totalSaved)}`;
-      elTotalSavedBadge.className = totalSaved &gt;= 0
-        ? &#39;px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200&#39;
-        : &#39;px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200&#39;;
+      elTotalSavedBadge.className = totalSaved >= 0
+        ? 'px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200'
+        : 'px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200';
       elSavingsRateBadge.textContent = `儲蓄達標：${hitCount} / ${hist.length} 個月`;
 
       if (hist.length === 0) {
-        elHistoryEmpty.classList.remove(&#39;hidden&#39;);
-        elHistoryTableWrap.classList.add(&#39;hidden&#39;);
+        elHistoryEmpty.classList.remove('hidden');
+        elHistoryTableWrap.classList.add('hidden');
         return;
       }
-      elHistoryEmpty.classList.add(&#39;hidden&#39;);
-      elHistoryTableWrap.classList.remove(&#39;hidden&#39;);
+      elHistoryEmpty.classList.add('hidden');
+      elHistoryTableWrap.classList.remove('hidden');
 
-      elHistoryTbody.innerHTML = hist.slice().reverse().map(h =&gt; {
-        const badge = h.endBalance &lt;= 0
-          ? &#39;&lt;span class=&quot;px-2 py-0.5 rounded-md font-semibold bg-rose-100 text-rose-700&quot;&gt;本月破產&lt;/span&gt;&#39;
+      elHistoryTbody.innerHTML = hist.slice().reverse().map(h => {
+        const badge = h.endBalance <= 0
+          ? '<span class="px-2 py-0.5 rounded-md font-semibold bg-rose-100 text-rose-700">本月破產</span>'
           : (h.savedSuccess
-            ? &#39;&lt;span class=&quot;px-2 py-0.5 rounded-md font-semibold bg-emerald-100 text-emerald-700&quot;&gt;達標 ✓&lt;/span&gt;&#39;
-            : &#39;&lt;span class=&quot;px-2 py-0.5 rounded-md font-semibold bg-amber-100 text-amber-700&quot;&gt;未達標&lt;/span&gt;&#39;);
+            ? '<span class="px-2 py-0.5 rounded-md font-semibold bg-emerald-100 text-emerald-700">達標 ✓</span>'
+            : '<span class="px-2 py-0.5 rounded-md font-semibold bg-amber-100 text-amber-700">未達標</span>');
         return `
-          &lt;tr class=&quot;hover:bg-slate-50&quot;&gt;
-            &lt;td class=&quot;py-2.5 pr-3 font-bold text-slate-800&quot;&gt;第 ${h.month} 個月&lt;/td&gt;
-            &lt;td class=&quot;py-2.5 px-3 text-right text-slate-600&quot;&gt;${formatNT(h.initialBudget)}&lt;/td&gt;
-            &lt;td class=&quot;py-2.5 px-3 text-right font-semibold text-slate-700&quot;&gt;${formatNT(h.totalSpent)}&lt;/td&gt;
-            &lt;td class=&quot;py-2.5 px-3 text-right font-bold ${h.endBalance &gt;= 0 ? &#39;text-emerald-700&#39; : &#39;text-rose-600&#39;}&quot;&gt;${formatNT(h.endBalance)}&lt;/td&gt;
-            &lt;td class=&quot;py-2.5 px-3&quot;&gt;${badge}&lt;/td&gt;
-            &lt;td class=&quot;py-2.5 px-3 text-center text-slate-600&quot;&gt;${h.buyTwiceCount} 次&lt;/td&gt;
-            &lt;td class=&quot;py-2.5 pl-3 text-right font-bold text-amber-600&quot;&gt;${h.endDopamine} 分&lt;/td&gt;
-          &lt;/tr&gt;
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 pr-3 font-bold text-slate-800">第 ${h.month} 個月</td>
+            <td class="py-2.5 px-3 text-right text-slate-600">${formatNT(h.initialBudget)}</td>
+            <td class="py-2.5 px-3 text-right font-semibold text-slate-700">${formatNT(h.totalSpent)}</td>
+            <td class="py-2.5 px-3 text-right font-bold ${h.endBalance >= 0 ? 'text-emerald-700' : 'text-rose-600'}">${formatNT(h.endBalance)}</td>
+            <td class="py-2.5 px-3">${badge}</td>
+            <td class="py-2.5 px-3 text-center text-slate-600">${h.buyTwiceCount} 次</td>
+            <td class="py-2.5 pl-3 text-right font-bold text-amber-600">${h.endDopamine} 分</td>
+          </tr>
         `;
-      }).join(&#39;&#39;);
+      }).join('');
     }
 
     function nextMonth() {
       const totalSpent = state.initialBudget - state.balance;
       const endBalance = state.balance;
-      const savedSuccess = state.targetSavings &gt; 0 ? (endBalance &gt;= state.targetSavings) : (endBalance &gt;= 0);
+      const savedSuccess = state.targetSavings > 0 ? (endBalance >= state.targetSavings) : (endBalance >= 0);
 
       state.monthlyHistory.push({
         month: state.month,
@@ -832,16 +780,16 @@
       const finishedMonth = state.month;
       state.month += 1;
       state.balance = state.initialBudget;
-      if (savedSuccess &amp;&amp; endBalance &gt; 0) {
+      if (savedSuccess && endBalance > 0) {
         state.dopamine += 3;
       }
       state.buyTwiceCount = 0;
       state.pendingFailure = null;
       state.logs = [];
 
-      const bonusNote = (savedSuccess &amp;&amp; endBalance &gt; 0) ? &#39;（達成儲蓄目標，下月快樂值 +3）&#39; : &#39;&#39;;
+      const bonusNote = (savedSuccess && endBalance > 0) ? '（達成儲蓄目標，下月快樂值 +3）' : '';
       showFeedback(
-        endBalance &lt;= 0 ? &#39;danger&#39; : (savedSuccess ? &#39;success&#39; : &#39;info&#39;),
+        endBalance <= 0 ? 'danger' : (savedSuccess ? 'success' : 'info'),
         `📅 已結算第 ${finishedMonth} 個月，歡迎來到第 ${state.month} 個月！`,
         `上月支出 ${formatNT(totalSpent)}，期末結餘 ${formatNT(endBalance)} 已另計入歷月儲蓄${bonusNote}。本月已重新領取固定預算 ${formatNT(state.initialBudget)}！`,
         [
@@ -854,40 +802,39 @@
       updateWalletUI();
       renderLogs();
       renderMonthlyHistory();
-      saveState();
     }
 
     function renderLogs() {
       elBuyTwiceCounter.textContent = `雙重花費踩雷：${state.buyTwiceCount} 次`;
       if (state.logs.length === 0) {
-        elLogEmpty.classList.remove(&#39;hidden&#39;);
-        elLogTableWrap.classList.add(&#39;hidden&#39;);
-        elDiagnosisSummary.textContent = &#39;尚未做出決策，請在左側選擇「直上大牌」或「賭一把買平替」開始模擬。&#39;;
+        elLogEmpty.classList.remove('hidden');
+        elLogTableWrap.classList.add('hidden');
+        elDiagnosisSummary.textContent = '尚未做出決策，請在左側選擇「直上大牌」或「賭一把買平替」開始模擬。';
         return;
       }
-      elLogEmpty.classList.add(&#39;hidden&#39;);
-      elLogTableWrap.classList.remove(&#39;hidden&#39;);
+      elLogEmpty.classList.add('hidden');
+      elLogTableWrap.classList.remove('hidden');
 
-      elLogTbody.innerHTML = state.logs.slice().reverse().map(log =&gt; {
-        const badgeCls = log.outcomeType === &#39;fail&#39;
-          ? &#39;bg-rose-100 text-rose-700&#39;
-          : (log.outcomeType === &#39;save&#39; ? &#39;bg-emerald-100 text-emerald-700&#39; : &#39;bg-slate-100 text-slate-700&#39;);
+      elLogTbody.innerHTML = state.logs.slice().reverse().map(log => {
+        const badgeCls = log.outcomeType === 'fail'
+          ? 'bg-rose-100 text-rose-700'
+          : (log.outcomeType === 'save' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-700');
         return `
-          &lt;tr class=&quot;hover:bg-slate-50&quot;&gt;
-            &lt;td class=&quot;py-2.5 pr-3 font-semibold text-slate-800&quot;&gt;${log.name}&lt;/td&gt;
-            &lt;td class=&quot;py-2.5 px-3 text-slate-600&quot;&gt;${log.quadLabel}&lt;/td&gt;
-            &lt;td class=&quot;py-2.5 px-3 font-medium&quot;&gt;${log.choice}&lt;/td&gt;
-            &lt;td class=&quot;py-2.5 px-3&quot;&gt;&lt;span class=&quot;px-2 py-0.5 rounded-md font-semibold ${badgeCls}&quot;&gt;${log.outcome}&lt;/span&gt;&lt;/td&gt;
-            &lt;td class=&quot;py-2.5 px-3 text-right font-bold ${log.dopamineDelta &gt;= 0 ? &#39;text-amber-600&#39; : &#39;text-rose-600&#39;}&quot;&gt;${log.dopamineDelta &gt;= 0 ? &#39;+&#39; + log.dopamineDelta : log.dopamineDelta} 分&lt;/td&gt;
-            &lt;td class=&quot;py-2.5 pl-3 text-right font-bold ${log.outcomeType === &#39;fail&#39; ? &#39;text-rose-600&#39; : &#39;text-slate-900&#39;}&quot;&gt;${formatNT(log.actualCost)}&lt;/td&gt;
-          &lt;/tr&gt;
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 pr-3 font-semibold text-slate-800">${log.name}</td>
+            <td class="py-2.5 px-3 text-slate-600">${log.quadLabel}</td>
+            <td class="py-2.5 px-3 font-medium">${log.choice}</td>
+            <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-md font-semibold ${badgeCls}">${log.outcome}</span></td>
+            <td class="py-2.5 px-3 text-right font-bold ${log.dopamineDelta >= 0 ? 'text-amber-600' : 'text-rose-600'}">${log.dopamineDelta >= 0 ? '+' + log.dopamineDelta : log.dopamineDelta} 分</td>
+            <td class="py-2.5 pl-3 text-right font-bold ${log.outcomeType === 'fail' ? 'text-rose-600' : 'text-slate-900'}">${formatNT(log.actualCost)}</td>
+          </tr>
         `;
-      }).join(&#39;&#39;);
+      }).join('');
 
       // Dynamic diagnosis text
-      if (state.balance &lt;= 0) {
+      if (state.balance <= 0) {
         elDiagnosisSummary.textContent = `⚠️ 本月已破產！累積觸發 ${state.buyTwiceCount} 次「雙重花費陷阱」，省小錢反而導致預算失控。`;
-      } else if (state.buyTwiceCount &gt; 0) {
+      } else if (state.buyTwiceCount > 0) {
         elDiagnosisSummary.textContent = `目前出現 ${state.buyTwiceCount} 次平替踩雷重購，建議在高風險品類（Q1）直接購買大牌對沖風險。`;
       } else {
         elDiagnosisSummary.textContent = `目前決策紀律良好！已成功避開高風險平替陷阱，剩餘存款 ${formatNT(state.balance)}。`;
@@ -895,28 +842,28 @@
     }
 
     function getFinancialStress() {
-      const ratio = state.initialBudget &gt; 0 ? (state.balance / state.initialBudget) : 0;
-      if (state.balance &lt;= 0) {
-        return { penalty: 20, note: &#39;破產焦慮 -20&#39; };
+      const ratio = state.initialBudget > 0 ? (state.balance / state.initialBudget) : 0;
+      if (state.balance <= 0) {
+        return { penalty: 20, note: '破產焦慮 -20' };
       }
       let penalty = 0;
       const notes = [];
-      if (ratio &lt;= 0.25) {
+      if (ratio <= 0.25) {
         penalty += 8;
-        notes.push(&#39;吃土緊繃 -8&#39;);
-      } else if (ratio &lt;= 0.5) {
+        notes.push('吃土緊繃 -8');
+      } else if (ratio <= 0.5) {
         penalty += 3;
-        notes.push(&#39;預算過半 -3&#39;);
+        notes.push('預算過半 -3');
       }
-      if (state.targetSavings &gt; 0 &amp;&amp; state.balance &lt; state.targetSavings) {
+      if (state.targetSavings > 0 && state.balance < state.targetSavings) {
         penalty += 5;
-        notes.push(&#39;動用儲蓄 -5&#39;);
+        notes.push('動用儲蓄 -5');
       }
-      return { penalty, note: notes.join(&#39;、&#39;) };
+      return { penalty, note: notes.join('、') };
     }
 
     function formatDelta(val) {
-      return val &gt;= 0 ? `+${val}` : `${val}`;
+      return val >= 0 ? `+${val}` : `${val}`;
     }
 
     function buildMetricBadges(costLabel, costVal, delta, extra = []) {
@@ -931,46 +878,46 @@
 
     function runDupeAttempt(m) {
       const roll = Math.random();
-      if (roll &lt; m.prob) {
+      if (roll < m.prob) {
         state.balance -= m.dupe;
         const stress = getFinancialStress();
         const sevPenalty = m.sev * 2;
-        const moodBase = m.dopamineGain &lt; 0 ? m.dopamineGain : 0;
+        const moodBase = m.dopamineGain < 0 ? m.dopamineGain : 0;
         const penalty = moodBase - sevPenalty - stress.penalty;
         state.dopamine = Math.max(0, state.dopamine + penalty);
         state.buyTwiceCount += 1;
         state.pendingFailure = { ...m };
-        const failOutcome = stress.penalty &gt; 0 ? `平替故障(${stress.note})` : &#39;平替故障待處理&#39;;
+        const failOutcome = stress.penalty > 0 ? `平替故障(${stress.note})` : '平替故障待處理';
         state.logs.push({
           name: m.name,
           quadLabel: m.quad.label,
           tech: m.tech,
           sev: m.sev,
-          choice: &#39;買平替&#39;,
+          choice: '買平替',
           outcome: failOutcome,
-          outcomeType: &#39;fail&#39;,
+          outcomeType: 'fail',
           dopamineDelta: penalty,
           actualCost: m.dupe
         });
-        sendToGoogleSheet(m, &#39;買平替&#39;, failOutcome, m.dupe, penalty);
-        const stressText = stress.penalty &gt; 0 ? `（含${stress.note}）` : &#39;&#39;;
+        sendToGoogleSheet(m, '買平替', failOutcome, m.dupe, penalty);
+        const stressText = stress.penalty > 0 ? `（含${stress.note}）` : '';
         const actionsHtml = `
-          &lt;span class=&quot;w-full sm:w-auto text-xs font-bold mr-1&quot;&gt;後續處理方式：&lt;/span&gt;
-          &lt;button type=&quot;button&quot; data-failure-action=&quot;rebuy-brand&quot; class=&quot;w-full sm:w-auto px-3 py-2.5 sm:py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition shadow-xs text-center&quot;&gt;
+          <span class="w-full sm:w-auto text-xs font-bold mr-1">後續處理方式：</span>
+          <button type="button" data-failure-action="rebuy-brand" class="w-full sm:w-auto px-3 py-2.5 sm:py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition shadow-xs text-center">
             重買大牌（再花 ${formatNT(m.brand)}）
-          &lt;/button&gt;
-          &lt;button type=&quot;button&quot; data-failure-action=&quot;rebuy-dupe&quot; class=&quot;w-full sm:w-auto px-3 py-2.5 sm:py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition shadow-xs text-center&quot;&gt;
+          </button>
+          <button type="button" data-failure-action="rebuy-dupe" class="w-full sm:w-auto px-3 py-2.5 sm:py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition shadow-xs text-center">
             再買一次平替（再花 ${formatNT(m.dupe)}）
-          &lt;/button&gt;
-          &lt;button type=&quot;button&quot; data-failure-action=&quot;give-up&quot; class=&quot;w-full sm:w-auto px-3 py-2.5 sm:py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-semibold transition text-center&quot;&gt;
+          </button>
+          <button type="button" data-failure-action="give-up" class="w-full sm:w-auto px-3 py-2.5 sm:py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-semibold transition text-center">
             認賠放棄（不再花錢）
-          &lt;/button&gt;
+          </button>
         `;
         showFeedback(
-          &#39;danger&#39;,
+          'danger',
           `💥「${m.name}」平替在關鍵時刻故障${stressText}`,
           `已先扣除平替費用 ${formatNT(m.dupe)}，接下來你打算怎麼處理？（尚未自動扣大牌金額）`,
-          buildMetricBadges(&#39;本次扣款（平替）&#39;, m.dupe, penalty),
+          buildMetricBadges('本次扣款（平替）', m.dupe, penalty),
           actionsHtml
         );
       } else {
@@ -980,25 +927,25 @@
         const stress = getFinancialStress();
         const delta = m.dopamineGain + 5 - stress.penalty;
         state.dopamine = Math.max(0, state.dopamine + delta);
-        const okOutcome = stress.penalty &gt; 0 ? `省錢成功(${stress.note})` : &#39;平替真香省錢&#39;;
+        const okOutcome = stress.penalty > 0 ? `省錢成功(${stress.note})` : '平替真香省錢';
         state.logs.push({
           name: m.name,
           quadLabel: m.quad.label,
           tech: m.tech,
           sev: m.sev,
-          choice: &#39;買平替&#39;,
+          choice: '買平替',
           outcome: okOutcome,
-          outcomeType: stress.penalty &gt;= 20 ? &#39;fail&#39; : &#39;save&#39;,
+          outcomeType: stress.penalty >= 20 ? 'fail' : 'save',
           dopamineDelta: delta,
           actualCost: m.dupe
         });
-        sendToGoogleSheet(m, &#39;買平替&#39;, okOutcome, m.dupe, delta);
-        const stressText = stress.penalty &gt; 0 ? `，但${stress.note}` : &#39;，含省錢加碼 +5&#39;;
+        sendToGoogleSheet(m, '買平替', okOutcome, m.dupe, delta);
+        const stressText = stress.penalty > 0 ? `，但${stress.note}` : '，含省錢加碼 +5';
         showFeedback(
-          stress.penalty &gt;= 20 ? &#39;danger&#39; : &#39;success&#39;,
+          stress.penalty >= 20 ? 'danger' : 'success',
           `🎉 平替真香！「${m.name}」省錢成功（快樂 ${formatDelta(delta)} 分${stressText}）`,
           `只花 ${formatNT(m.dupe)} 就滿足需求，省下 ${formatNT(saved)}！`,
-          buildMetricBadges(&#39;本次扣款（平替）&#39;, m.dupe, delta, [`省下金額：${formatNT(saved)}`])
+          buildMetricBadges('本次扣款（平替）', m.dupe, delta, [`省下金額：${formatNT(saved)}`])
         );
       }
     }
@@ -1008,55 +955,55 @@
       if (!m) return;
       state.pendingFailure = null;
 
-      if (action === &#39;rebuy-brand&#39;) {
+      if (action === 'rebuy-brand') {
         state.balance -= m.brand;
         const stress = getFinancialStress();
-        const relief = m.dopamineGain &gt; 0 ? m.dopamineGain : 0;
+        const relief = m.dopamineGain > 0 ? m.dopamineGain : 0;
         const delta = relief - stress.penalty;
         state.dopamine = Math.max(0, state.dopamine + delta);
-        const rebuyOutcome = stress.penalty &gt; 0 ? `止血避坑(${stress.note})` : &#39;止血買回大牌&#39;;
+        const rebuyOutcome = stress.penalty > 0 ? `止血避坑(${stress.note})` : '止血買回大牌';
         state.logs.push({
           name: `${m.name}（故障後補買）`,
           quadLabel: m.quad.label,
           tech: m.tech,
           sev: m.sev,
-          choice: &#39;重買大牌&#39;,
+          choice: '重買大牌',
           outcome: rebuyOutcome,
-          outcomeType: stress.penalty &gt;= 20 ? &#39;fail&#39; : &#39;safe&#39;,
+          outcomeType: stress.penalty >= 20 ? 'fail' : 'safe',
           dopamineDelta: delta,
           actualCost: m.brand
         });
-        sendToGoogleSheet(m, &#39;重買大牌&#39;, rebuyOutcome, m.brand, delta);
+        sendToGoogleSheet(m, '重買大牌', rebuyOutcome, m.brand, delta);
         const total = m.dupe + m.brand;
-        const stressText = stress.penalty &gt; 0 ? `（含${stress.note}）` : &#39;&#39;;
+        const stressText = stress.penalty > 0 ? `（含${stress.note}）` : '';
         showFeedback(
-          state.balance &lt;= 0 ? &#39;danger&#39; : &#39;info&#39;,
-          `已選擇重買「${m.name}」大牌原廠${stressText}${state.balance &lt;= 0 ? &#39;，本月預算已破產！&#39; : &#39;&#39;}`,
+          state.balance <= 0 ? 'danger' : 'info',
+          `已選擇重買「${m.name}」大牌原廠${stressText}${state.balance <= 0 ? '，本月預算已破產！' : ''}`,
           `平替 ${formatNT(m.dupe)} ＋ 大牌 ${formatNT(m.brand)}，此品項累積花費 ${formatNT(total)}。`,
-          buildMetricBadges(&#39;本次補買扣款&#39;, m.brand, delta, [`此品項累計：${formatNT(total)}`])
+          buildMetricBadges('本次補買扣款', m.brand, delta, [`此品項累計：${formatNT(total)}`])
         );
-      } else if (action === &#39;rebuy-dupe&#39;) {
+      } else if (action === 'rebuy-dupe') {
         runDupeAttempt(m);
-      } else if (action === &#39;give-up&#39;) {
-        const regret = m.sev &gt;= 3 ? -3 : 0;
+      } else if (action === 'give-up') {
+        const regret = m.sev >= 3 ? -3 : 0;
         state.dopamine = Math.max(0, state.dopamine + regret);
         state.logs.push({
           name: `${m.name}（故障後放棄）`,
           quadLabel: m.quad.label,
           tech: m.tech,
           sev: m.sev,
-          choice: &#39;認賠放棄&#39;,
-          outcome: &#39;止損不重買&#39;,
-          outcomeType: &#39;safe&#39;,
+          choice: '認賠放棄',
+          outcome: '止損不重買',
+          outcomeType: 'safe',
           dopamineDelta: regret,
           actualCost: 0
         });
-        sendToGoogleSheet(m, &#39;認賠放棄&#39;, &#39;止損不重買&#39;, 0, regret);
+        sendToGoogleSheet(m, '認賠放棄', '止損不重買', 0, regret);
         showFeedback(
-          &#39;info&#39;,
+          'info',
           `已認賠放棄「${m.name}」，停止繼續花錢`,
           `不再追加購買，將損失控制在已支出的平替費用 ${formatNT(m.dupe)}。`,
-          buildMetricBadges(&#39;本次追加扣款&#39;, 0, regret)
+          buildMetricBadges('本次追加扣款', 0, regret)
         );
       }
       updateWalletUI();
@@ -1066,46 +1013,46 @@
 
     function handleDecision(mode) {
       const m = getMetrics();
-      if (mode === &#39;brand&#39;) {
+      if (mode === 'brand') {
         state.pendingFailure = null;
         state.balance -= m.brand;
         const stress = getFinancialStress();
         const delta = m.dopamineGain - stress.penalty;
         state.dopamine = Math.max(0, state.dopamine + delta);
-        const brandOutcome = stress.penalty &gt; 0 ? `零風險(${stress.note})` : &#39;穩定零風險&#39;;
+        const brandOutcome = stress.penalty > 0 ? `零風險(${stress.note})` : '穩定零風險';
         state.logs.push({
           name: m.name,
           quadLabel: m.quad.label,
           tech: m.tech,
           sev: m.sev,
-          choice: &#39;直上大牌&#39;,
+          choice: '直上大牌',
           outcome: brandOutcome,
-          outcomeType: stress.penalty &gt;= 20 ? &#39;fail&#39; : &#39;safe&#39;,
+          outcomeType: stress.penalty >= 20 ? 'fail' : 'safe',
           dopamineDelta: delta,
           actualCost: m.brand
         });
-        sendToGoogleSheet(m, &#39;直上大牌&#39;, brandOutcome, m.brand, delta);
-        const stressText = stress.penalty &gt; 0 ? `（含${stress.note}）` : &#39;&#39;;
-        if (state.balance &lt;= 0) {
+        sendToGoogleSheet(m, '直上大牌', brandOutcome, m.brand, delta);
+        const stressText = stress.penalty > 0 ? `（含${stress.note}）` : '';
+        if (state.balance <= 0) {
           showFeedback(
-            &#39;danger&#39;,
+            'danger',
             `買了「${m.name}」大牌（快樂 ${formatDelta(delta)} 分${stressText}），本月預算已破產！`,
             `花費 ${formatNT(m.brand)} 雖然安心，但超出可支配餘額引發財務焦慮。`,
-            buildMetricBadges(&#39;本次扣款（大牌）&#39;, m.brand, delta)
+            buildMetricBadges('本次扣款（大牌）', m.brand, delta)
           );
-        } else if (stress.penalty &gt; 0) {
+        } else if (stress.penalty > 0) {
           showFeedback(
-            &#39;info&#39;,
+            'info',
             `已購買「${m.name}」大牌原廠（快樂 ${formatDelta(delta)} 分${stressText}）`,
             `支出 ${formatNT(m.brand)} 成功避坑，但餘額已進入「${stress.note}」警戒區。`,
-            buildMetricBadges(&#39;本次扣款（大牌）&#39;, m.brand, delta)
+            buildMetricBadges('本次扣款（大牌）', m.brand, delta)
           );
         } else {
           showFeedback(
-            &#39;info&#39;,
+            'info',
             `已購買「${m.name}」大牌原廠（快樂 ${formatDelta(delta)} 分）`,
             `支出 ${formatNT(m.brand)}，成功對沖 ${Math.round(m.prob * 100)}% 故障風險。`,
-            buildMetricBadges(&#39;本次扣款（大牌）&#39;, m.brand, delta)
+            buildMetricBadges('本次扣款（大牌）', m.brand, delta)
           );
         }
       } else {
@@ -1117,15 +1064,15 @@
     }
 
     function initCharts() {
-      const ctxCost = document.getElementById(&#39;costChart&#39;).getContext(&#39;2d&#39;);
+      const ctxCost = document.getElementById('costChart').getContext('2d');
       costChart = new Chart(ctxCost, {
-        type: &#39;bar&#39;,
+        type: 'bar',
         data: {
-          labels: [&#39;平替標價&#39;, &#39;大牌標價&#39;, &#39;若故障換購總成本&#39;],
+          labels: ['平替標價', '大牌標價', '若故障換購總成本'],
           datasets: [{
-            label: &#39;金額 (NT$)&#39;,
+            label: '金額 (NT$)',
             data: [590, 4190, 4780],
-            backgroundColor: [&#39;#94a3b8&#39;, &#39;#0f172a&#39;, &#39;#e11d48&#39;],
+            backgroundColor: ['#94a3b8', '#0f172a', '#e11d48'],
             borderRadius: 8,
             barThickness: 36
           }]
@@ -1137,19 +1084,19 @@
             legend: { display: false },
             tooltip: {
               callbacks: {
-                label: (ctx) =&gt; formatNT(ctx.raw)
+                label: (ctx) => formatNT(ctx.raw)
               }
             }
           },
           scales: {
             y: {
               beginAtZero: true,
-              grid: { color: &#39;#f1f5f9&#39; },
+              grid: { color: '#f1f5f9' },
               ticks: { font: { size: 11 } }
             },
             x: {
               grid: { display: false },
-              ticks: { font: { size: 11, weight: &#39;600&#39; } }
+              ticks: { font: { size: 11, weight: '600' } }
             }
           }
         }
@@ -1157,53 +1104,53 @@
 
       // Quadrant background plugin
       const quadrantPlugin = {
-        id: &#39;quadrantBg&#39;,
+        id: 'quadrantBg',
         beforeDraw(chart) {
           const { ctx, chartArea: { left, top, right, bottom }, scales: { x, y } } = chart;
           const midX = x.getPixelForValue(3);
           const midY = y.getPixelForValue(3);
           ctx.save();
           // Q2 Top-Left (Amber)
-          ctx.fillStyle = &#39;rgba(254, 243, 199, 0.45)&#39;;
+          ctx.fillStyle = 'rgba(254, 243, 199, 0.45)';
           ctx.fillRect(left, top, midX - left, midY - top);
           // Q1 Top-Right (Rose)
-          ctx.fillStyle = &#39;rgba(254, 226, 226, 0.55)&#39;;
+          ctx.fillStyle = 'rgba(254, 226, 226, 0.55)';
           ctx.fillRect(midX, top, right - midX, midY - top);
           // Q3 Bottom-Left (Emerald)
-          ctx.fillStyle = &#39;rgba(209, 250, 229, 0.45)&#39;;
+          ctx.fillStyle = 'rgba(209, 250, 229, 0.45)';
           ctx.fillRect(left, midY, midX - left, bottom - midY);
           // Q4 Bottom-Right (Indigo)
-          ctx.fillStyle = &#39;rgba(224, 231, 255, 0.45)&#39;;
+          ctx.fillStyle = 'rgba(224, 231, 255, 0.45)';
           ctx.fillRect(midX, midY, right - midX, bottom - midY);
 
           // Quadrant labels
-          ctx.font = &#39;600 10px sans-serif&#39;;
-          ctx.fillStyle = &#39;#92400e&#39;; ctx.fillText(&#39;Q2 品質驗證&#39;, left + 6, top + 14);
-          ctx.fillStyle = &#39;#9f1239&#39;; ctx.fillText(&#39;Q1 理性信仰&#39;, midX + 6, top + 14);
-          ctx.fillStyle = &#39;#065f46&#39;; ctx.fillText(&#39;Q3 聰明平替&#39;, left + 6, bottom - 8);
-          ctx.fillStyle = &#39;#3730a3&#39;; ctx.fillText(&#39;Q4 情緒價值&#39;, midX + 6, bottom - 8);
+          ctx.font = '600 10px sans-serif';
+          ctx.fillStyle = '#92400e'; ctx.fillText('Q2 品質驗證', left + 6, top + 14);
+          ctx.fillStyle = '#9f1239'; ctx.fillText('Q1 理性信仰', midX + 6, top + 14);
+          ctx.fillStyle = '#065f46'; ctx.fillText('Q3 聰明平替', left + 6, bottom - 8);
+          ctx.fillStyle = '#3730a3'; ctx.fillText('Q4 情緒價值', midX + 6, bottom - 8);
           ctx.restore();
         }
       };
 
-      const ctxMatrix = document.getElementById(&#39;matrixChart&#39;).getContext(&#39;2d&#39;);
+      const ctxMatrix = document.getElementById('matrixChart').getContext('2d');
       matrixChart = new Chart(ctxMatrix, {
-        type: &#39;scatter&#39;,
+        type: 'scatter',
         data: {
           datasets: [
             {
-              label: &#39;當前評估商品&#39;,
-              data: [{ x: 5, y: 5, name: &#39;iPad 觸控筆&#39; }],
-              backgroundColor: &#39;#2563eb&#39;,
-              borderColor: &#39;#ffffff&#39;,
+              label: '當前評估商品',
+              data: [{ x: 5, y: 5, name: 'iPad 觸控筆' }],
+              backgroundColor: '#2563eb',
+              borderColor: '#ffffff',
               borderWidth: 2,
               pointRadius: 8,
               pointHoverRadius: 10
             },
             {
-              label: &#39;歷史決策紀錄&#39;,
+              label: '歷史決策紀錄',
               data: [],
-              backgroundColor: &#39;#64748b&#39;,
+              backgroundColor: '#64748b',
               pointRadius: 5
             }
           ]
@@ -1212,22 +1159,22 @@
           responsive: true,
           maintainAspectRatio: false,
           plugins: {
-            legend: { position: &#39;bottom&#39;, labels: { boxWidth: 10, font: { size: 11 } } },
+            legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } },
             tooltip: {
               callbacks: {
-                label: (ctx) =&gt; `${ctx.raw.name || &#39;商品&#39;} (門檻:${ctx.raw.x}, 代價:${ctx.raw.y})`
+                label: (ctx) => `${ctx.raw.name || '商品'} (門檻:${ctx.raw.x}, 代價:${ctx.raw.y})`
               }
             }
           },
           scales: {
             x: {
               min: 0.5, max: 5.5,
-              title: { display: true, text: &#39;技術門檻 (1極低 → 5極高)&#39;, font: { size: 11 } },
+              title: { display: true, text: '技術門檻 (1極低 → 5極高)', font: { size: 11 } },
               ticks: { stepSize: 1 }
             },
             y: {
               min: 0.5, max: 5.5,
-              title: { display: true, text: &#39;故障代價 (1無感 → 5崩潰)&#39;, font: { size: 11 } },
+              title: { display: true, text: '故障代價 (1無感 → 5崩潰)', font: { size: 11 } },
               ticks: { stepSize: 1 }
             }
           }
@@ -1246,7 +1193,7 @@
       if (!matrixChart) return;
       // Add slight jitter for visual clarity when points overlap
       matrixChart.data.datasets[0].data = [{ x: m.tech, y: m.sev, name: m.name }];
-      matrixChart.data.datasets[1].data = state.logs.map((l, idx) =&gt; ({
+      matrixChart.data.datasets[1].data = state.logs.map((l, idx) => ({
         x: l.tech + ((idx % 3 - 1) * 0.06),
         y: l.sev + (((idx + 1) % 3 - 1) * 0.06),
         name: l.name
@@ -1255,13 +1202,13 @@
     }
 
     // Event Listeners
-    [elItemName, elBrandPrice, elDupePrice, elUsageFreq, elSeverity, elTech, elExpectedDopamine].forEach(el =&gt; {
-      el.addEventListener(&#39;input&#39;, updatePreview);
-      el.addEventListener(&#39;change&#39;, updatePreview);
+    [elItemName, elBrandPrice, elDupePrice, elUsageFreq, elSeverity, elTech, elExpectedDopamine].forEach(el => {
+      el.addEventListener('input', updatePreview);
+      el.addEventListener('change', updatePreview);
     });
 
-    document.querySelectorAll(&#39;.preset-btn&#39;).forEach(btn =&gt; {
-      btn.addEventListener(&#39;click&#39;, () =&gt; {
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
         const key = btn.dataset.preset;
         const p = PRESETS[key];
         if (!p) return;
@@ -1272,10 +1219,10 @@
         elSeverity.value = p.sev;
         elTech.value = p.tech;
         elExpectedDopamine.value = p.dopa || 15;
-        document.querySelectorAll(&#39;.preset-btn&#39;).forEach(b =&gt; {
+        document.querySelectorAll('.preset-btn').forEach(b => {
           b.className = b === btn
-            ? &#39;preset-btn text-xs px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 font-medium transition&#39;
-            : &#39;preset-btn text-xs px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 font-medium transition&#39;;
+            ? 'preset-btn text-xs px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 font-medium transition'
+            : 'preset-btn text-xs px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 font-medium transition';
         });
         updatePreview();
       });
@@ -1294,17 +1241,17 @@
       state.buyTwiceCount = 0;
       state.pendingFailure = null;
       state.logs = [];
-      elFeedbackBanner.classList.add(&#39;hidden&#39;);
+      elFeedbackBanner.classList.add('hidden');
       updateWalletUI();
       renderLogs();
       updatePreview();
     }
 
-    elDgbasBenchmark.addEventListener(&#39;change&#39;, () =&gt; {
+    elDgbasBenchmark.addEventListener('change', () => {
       const key = elDgbasBenchmark.value;
       const preset = DGBAS_114_BENCHMARKS[key];
       if (!preset) {
-        elDgbasNote.textContent = &#39;可自由輸入金額，或直接切換上方行政院主計總處《114 年家庭收支調查》官方基準。&#39;;
+        elDgbasNote.textContent = '可自由輸入金額，或直接切換上方行政院主計總處《114 年家庭收支調查》官方基準。';
         return;
       }
       elInitialBudget.value = preset.amount;
@@ -1312,12 +1259,12 @@
       applyInitialSettings();
     });
 
-    elInitialBudget.addEventListener(&#39;input&#39;, () =&gt; {
-      elDgbasBenchmark.value = &#39;custom&#39;;
-      elDgbasNote.textContent = &#39;已切換為自訂可支配預算。&#39;;
+    elInitialBudget.addEventListener('input', () => {
+      elDgbasBenchmark.value = 'custom';
+      elDgbasNote.textContent = '已切換為自訂可支配預算。';
     });
 
-    document.getElementById(&#39;btn-apply-budget&#39;).addEventListener(&#39;click&#39;, () =&gt; {
+    document.getElementById('btn-apply-budget').addEventListener('click', () => {
       const val = Math.max(0, Number(elInitialBudget.value) || 0);
       const savVal = Math.max(0, Number(elTargetSavings.value) || 0);
       const dopaVal = Math.max(0, Number(elInitialDopamine.value) || 0);
@@ -1330,20 +1277,20 @@
       state.buyTwiceCount = 0;
       state.pendingFailure = null;
       state.logs = [];
-      elFeedbackBanner.classList.add(&#39;hidden&#39;);
+      elFeedbackBanner.classList.add('hidden');
       updateWalletUI();
       renderLogs();
       renderMonthlyHistory();
       updatePreview();
     });
 
-    elBtnNextMonth.addEventListener(&#39;click&#39;, nextMonth);
+    elBtnNextMonth.addEventListener('click', nextMonth);
 
-    document.getElementById(&#39;btn-reset-all&#39;).addEventListener(&#39;click&#39;, () =&gt; {
+    document.getElementById('btn-reset-all').addEventListener('click', () => {
       state.month = 1;
       state.monthlyHistory = [];
-      elDgbasBenchmark.value = &#39;custom&#39;;
-      elDgbasNote.textContent = &#39;可自由輸入金額，或直接切換上方行政院主計總處《114 年家庭收支調查》官方基準。&#39;;
+      elDgbasBenchmark.value = 'custom';
+      elDgbasNote.textContent = '可自由輸入金額，或直接切換上方行政院主計總處《114 年家庭收支調查》官方基準。';
       elInitialBudget.value = 15000;
       elTargetSavings.value = 3000;
       elInitialDopamine.value = 70;
@@ -1355,42 +1302,39 @@
       state.sessionId = createSessionId();
       state.buyTwiceCount = 0;
       state.logs = [];
-      clearSavedState();
-      elFeedbackBanner.classList.add(&#39;hidden&#39;);
+      elFeedbackBanner.classList.add('hidden');
       updateWalletUI();
       renderLogs();
-      renderMonthlyHistory();
-      clearSavedState();
       updatePreview();
     });
 
-    document.getElementById(&#39;btn-close-banner&#39;).addEventListener(&#39;click&#39;, () =&gt; {
+    document.getElementById('btn-close-banner').addEventListener('click', () => {
       state.pendingFailure = null;
-      elFeedbackBanner.classList.add(&#39;hidden&#39;);
+      elFeedbackBanner.classList.add('hidden');
     });
 
-    elFeedbackActions.addEventListener(&#39;click&#39;, (e) =&gt; {
-      const btn = e.target.closest(&#39;[data-failure-action]&#39;);
+    elFeedbackActions.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-failure-action]');
       if (!btn) return;
-      resolvePendingFailure(btn.getAttribute(&#39;data-failure-action&#39;));
+      resolvePendingFailure(btn.getAttribute('data-failure-action'));
     });
 
-    document.getElementById(&#39;btn-buy-brand&#39;).addEventListener(&#39;click&#39;, () =&gt; handleDecision(&#39;brand&#39;));
-    document.getElementById(&#39;btn-buy-dupe&#39;).addEventListener(&#39;click&#39;, () =&gt; handleDecision(&#39;dupe&#39;));
+    document.getElementById('btn-buy-brand').addEventListener('click', () => handleDecision('brand'));
+    document.getElementById('btn-buy-dupe').addEventListener('click', () => handleDecision('dupe'));
 
     // Load external data.json (updated periodically by GitHub Actions), fallback to built-in values
     async function loadExternalBenchmarks() {
       try {
-        const res = await fetch(&#39;./data.json&#39;, { cache: &#39;no-store&#39; });
+        const res = await fetch('./data.json', { cache: 'no-store' });
         if (!res.ok) return;
         const json = await res.json();
         if (!json || !json.benchmarks) return;
-        Object.keys(json.benchmarks).forEach(key =&gt; {
+        Object.keys(json.benchmarks).forEach(key => {
           const item = json.benchmarks[key];
-          if (item &amp;&amp; typeof item.amount === &#39;number&#39;) {
-            DGBAS_114_BENCHMARKS[key] = { amount: item.amount, note: item.note || &#39;&#39; };
-            const opt = elDgbasBenchmark.querySelector(`option[value=&quot;${key}&quot;]`);
-            if (opt &amp;&amp; item.label) opt.textContent = item.label;
+          if (item && typeof item.amount === 'number') {
+            DGBAS_114_BENCHMARKS[key] = { amount: item.amount, note: item.note || '' };
+            const opt = elDgbasBenchmark.querySelector(`option[value="${key}"]`);
+            if (opt && item.label) opt.textContent = item.label;
           }
         });
       } catch (e) {
@@ -1399,21 +1343,13 @@
     }
 
     // Init
-    window.addEventListener(&#39;DOMContentLoaded&#39;, () =&gt; {
+    window.addEventListener('DOMContentLoaded', () => {
       if (window.lucide) lucide.createIcons();
-      const restored = loadState();
-      if (restored) {
-        elInitialBudget.value = state.initialBudget;
-        elTargetSavings.value = state.targetSavings;
-        elInitialDopamine.value = state.initialDopamine;
-      }
       initCharts();
       updateWalletUI();
-      renderLogs();
-      renderMonthlyHistory();
       updatePreview();
       loadExternalBenchmarks();
     });
-  &lt;/script&gt;
-&lt;/body&gt;
-&lt;/html&gt;
+  </script>
+</body>
+</html>
